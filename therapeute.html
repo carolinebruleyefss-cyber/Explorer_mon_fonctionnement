@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<style>html{color-scheme:light dark;-webkit-text-size-adjust:100%}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Repérage Douance Adulte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: outil d'entretien clinique, en-tête collant, 4 vues (Entretien, Résultats, Exercices, Compte rendu), colonne de lecture unique de 860px. */
+:root{
+  --bg:#FFF1E9; --surface:#FFFFFF; --ink:#1E1B4B; --muted:#5B5880; --line:#F1DACE;
+  --accent:#2B3CF5; --accent-ink:#FFFFFF; --accent-soft:#E8EAFF;
+  --warm:#F08A5D; --warm-soft:#FDE3D0; --deco1:#FFE0E6; --deco2:#FDD3BE;
+  --warn:#9A4318; --warn-bg:#FDE3D0; --alert:#A3243B; --alert-bg:#FFE0E6;
+  --ok:#2E6B47; --ok-bg:#D4EEDD; --bar:#2B3CF5; --bar-bg:#ECE9FA;
+  --font-body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-display:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#13113A; --surface:#1D1A4F; --ink:#F4EEFF; --muted:#B3B0DC; --line:#34307A;
+  --accent:#8F9BFF; --accent-ink:#13113A; --accent-soft:#2A2870;
+  --warm:#FFB38A; --warm-soft:#44291E; --deco1:#2A2870; --deco2:#3A2F7A;
+  --warn:#FFB38A; --warn-bg:#44291E; --alert:#FFA3B5; --alert-bg:#4A1D2C;
+  --ok:#9BDDB4; --ok-bg:#1D3F2D; --bar:#8F9BFF; --bar-bg:#2C2970;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13113A; --surface:#1D1A4F; --ink:#F4EEFF; --muted:#B3B0DC; --line:#34307A;
+  --accent:#8F9BFF; --accent-ink:#13113A; --accent-soft:#2A2870;
+  --warm:#FFB38A; --warm-soft:#44291E; --deco1:#2A2870; --deco2:#3A2F7A;
+  --warn:#FFB38A; --warn-bg:#44291E; --alert:#FFA3B5; --alert-bg:#4A1D2C;
+  --ok:#9BDDB4; --ok-bg:#1D3F2D; --bar:#8F9BFF; --bar-bg:#2C2970;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 100% 0,var(--deco1) 0 180px,transparent 181px),radial-gradient(circle at 0 100%,var(--deco2) 0 160px,transparent 161px)}
+.eyebrow{display:block;font-size:11.5px;letter-spacing:.18em;font-weight:700;color:var(--accent);text-transform:uppercase}
+.exwarn{font-size:13px;color:var(--warn);background:var(--warn-bg);border-radius:8px;padding:6px 10px;margin-top:10px;font-weight:600}
+.ex-note{background:var(--warm-soft);border-left:4px solid var(--warm)}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);
+  margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px))) calc(-1 * max(16px,env(safe-area-inset-right,0px)));
+  padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.top .wrap{padding-block:10px 0}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand h1{font-family:var(--font-display);font-weight:800;font-size:25px;letter-spacing:-.015em;line-height:1.1}
+.brand .sub{color:var(--muted);font-size:12.5px}
+.badge-ex{background:var(--warn-bg);color:var(--warn);font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px}
+.prog{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.prog .track{flex:1;height:5px;background:var(--bar-bg);border-radius:9px;overflow:hidden;min-width:60px}
+.prog .fill{height:100%;background:var(--accent);width:0;transition:width .25s}
+.tabs{display:flex;gap:2px;margin-top:6px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:9px 12px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent)}
+.alertbar{background:var(--alert-bg);color:var(--alert);font-weight:600;font-size:13.5px;padding:8px 12px;border-radius:8px;margin:8px 0 2px}
+
+main{padding-top:20px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h2{font-family:var(--font-display);font-weight:700;font-size:20px;letter-spacing:-.01em;line-height:1.2;margin-bottom:4px}
+.lead{color:var(--muted);font-size:13.5px}
+.note{background:var(--accent-soft);color:var(--ink);border-radius:8px;padding:10px 12px;font-size:13px}
+.note.warn{background:var(--warn-bg);color:var(--warn)}
+.note.alert{background:var(--alert-bg);color:var(--alert);font-weight:600}
+.note b{font-weight:700}
+
+/* dossier */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 12px;margin-top:12px}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld label{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.fld input,.fld select,.fld textarea{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 9px;width:100%;min-width:0}
+.fld textarea{resize:vertical;min-height:64px}
+.span-all{grid-column:1/-1}
+
+/* sections chips */
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer;font-weight:500;font-size:13px}
+.chip small{color:var(--muted);margin-left:5px}
+.chip[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip[aria-current="true"] small{color:var(--accent-ink);opacity:.85}
+.chip.done small{color:var(--ok)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 14px;font-size:12.5px;color:var(--muted)}
+.legend b{color:var(--ink)}
+.sechead h2{margin-bottom:2px}
+
+/* items */
+.items{display:flex;flex-direction:column;gap:12px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.qhead{display:flex;gap:10px;align-items:baseline}
+.qid{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);background:var(--bg);padding:2px 6px;border-radius:5px;flex:none}
+.qhead h3{font-size:15.5px;font-weight:600;line-height:1.4}
+.explore{margin:6px 0 10px;font-size:13px;color:var(--muted)}
+.scores{display:flex;gap:6px;flex-wrap:wrap}
+.scores button{min-width:48px;height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;font-size:15px}
+.scores button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.scores button.nd{font-weight:500;font-size:13px}
+.scores button.nd[aria-pressed="true"]{background:var(--muted);border-color:var(--muted);color:var(--surface)}
+.more{margin-top:10px}
+.more summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);padding:4px 0}
+.more .grid2{margin-top:8px}
+.poles{display:flex;gap:6px;flex-wrap:wrap}
+.poles button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px}
+.poles button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.pager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:99px;padding:10px 20px;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--alert-bg);color:var(--alert);border:1px solid var(--alert)}
+
+/* results */
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+.meter .lab{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.meter .lab b{color:var(--ink)}
+.meter .track{height:7px;background:var(--bar-bg);border-radius:9px;overflow:hidden;margin-top:4px}
+.meter .fill{height:100%;background:var(--accent)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.k-hi{background:var(--accent);color:var(--accent-ink)}
+.k-mid{background:var(--accent-soft);color:var(--accent)}
+.k-lo{background:var(--bar-bg);color:var(--muted)}
+.k-nd{border:1px dashed var(--muted);color:var(--muted)}
+.k-warn{background:var(--warn-bg);color:var(--warn)}
+.k-alert{background:var(--alert-bg);color:var(--alert)}
+.k-psy{background:var(--ok-bg);color:var(--ok)}
+.bars{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.bar{display:grid;grid-template-columns:130px 1fr 150px;gap:10px;align-items:center;font-size:13.5px}
+.bar .nm{font-weight:600}
+.bar .nm small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+.bar .tr{position:relative;height:12px;background:var(--bar-bg);border-radius:4px}
+.bar .tr i{position:absolute;inset:0 auto 0 0;background:var(--bar);border-radius:4px}
+.bar .tr u{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--muted);opacity:.7;text-decoration:none}
+.bar .lv{font-size:12.5px;color:var(--muted)}
+.bar .lv b{color:var(--ink)}
+.axis{display:grid;grid-template-columns:130px 1fr 150px;gap:10px;font-size:11px;color:var(--muted);margin-top:4px}
+.axis div{position:relative;height:14px}
+.axis span{position:absolute;transform:translateX(-50%)}
+.hyp{display:flex;flex-direction:column;gap:10px}
+.hhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.hhead h3{font-size:17px;font-weight:600;line-height:1.3;flex:1;min-width:200px}
+.hsum{font-size:14px}
+.sub-t{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--muted);margin-top:4px}
+.evi{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.evi li{display:grid;grid-template-columns:26px 1fr;gap:8px;font-size:13.5px}
+.evi .sc{width:24px;height:24px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-weight:700;display:grid;place-items:center;font-size:13px}
+.evi .tags{display:block;color:var(--muted);font-size:12px}
+.evi q{display:block;color:var(--ink);font-size:12.5px;font-style:italic;quotes:"« " " »"}
+.corr{font-size:12.5px;color:var(--muted)}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.dual .meter .fill.alt{background:var(--warn)}
+
+.pends{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+.pends span{max-width:48%}
+.pends span:last-child{text-align:right}
+.pslide{margin-top:8px}
+.ptrack{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--bar-bg) 50%,var(--warn))}
+.ptrack i{position:absolute;top:-5px;width:6px;height:20px;border-radius:3px;background:var(--ink);transform:translateX(-50%)}
+/* psy */
+.psygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px;margin-top:12px}
+
+/* cr */
+.cr textarea{width:100%;min-height:520px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.55;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+footer{margin-top:26px;font-size:12.5px;color:var(--muted)}
+footer .row{margin-top:8px}
+footer textarea{width:100%;min-height:90px;margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.toast.on{opacity:1}
+
+@media (max-width:640px){
+  .bar,.axis{grid-template-columns:1fr}
+  .axis>div:first-child,.axis>div:last-child{display:none}
+  .dual{grid-template-columns:1fr}
+  .brand h1{font-size:23px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.rc-grid{display:grid;gap:10px;margin-top:12px}
+.rc{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--surface)}
+.rc.on{background:var(--accent-soft);border-color:transparent}
+.rc h4{font-size:15px;font-weight:800;margin:0}.rc p{font-size:14px;color:var(--muted);margin-top:4px}
+.rc .lv,.nd .lv{float:right;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--warm-soft);color:var(--ink);margin-left:8px}
+.rc .tr{height:6px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}.rc .tr i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.rc-more{margin-top:14px}.rc-more summary,.nd summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.nd{border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:10px;background:var(--surface)}.nd[open]{background:var(--accent-soft)}
+.nd p{margin-top:10px}.nd .tips{margin:10px 0 0 18px;padding:0}.nd .tips li{margin-top:6px}.nd .keep{font-size:14px;color:var(--muted);border-left:3px solid var(--line);padding-left:12px}
+.rc-grid2{display:grid;gap:18px}@media(min-width:900px){.rc-grid2{grid-template-columns:1fr 1fr;align-items:start}}
+table.suivi{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}table.suivi th,table.suivi td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+</style>
+
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <div><span class="eyebrow">Exploration du fonctionnement</span><h1>Repérage Douance Adulte</h1></div>
+    <span class="sub">Outil d’entretien clinique, non diagnostique <span id="exbadge" class="badge-ex" hidden>Dossier exemple fictif</span></span>
+  </div>
+  <div class="prog"><span id="progtxt" class="num"></span><div class="track"><div class="fill" id="progfill"></div></div><span id="etay"></span></div>
+  <div id="alertbar" class="alertbar" hidden></div>
+  <nav class="tabs" id="tabs" aria-label="Vues">
+    <button data-tab="entretien">Entretien</button>
+    <button data-tab="resultats">Résultats</button>
+    <button data-tab="psychometrie">Exercices</button>
+    <button data-tab="compte-rendu">Compte rendu</button>
+  </nav>
+</div></header>
+
+<div class="wrap">
+<main id="view"></main>
+<footer>
+  <p>Les données saisies restent dans ce navigateur. Rien n’est transmis. Utilisez des initiales ou un code dossier plutôt qu’un nom complet.</p>
+  <div class="row">
+    <button class="btn ghost" id="bExport">Copier la sauvegarde</button>
+    <button class="btn ghost" id="bImport">Restaurer depuis le texte ci-dessous</button>
+    <button class="btn ghost" id="bExample">Charger un dossier exemple</button>
+    <button class="btn danger" id="bReset">Nouveau dossier</button>
+  </div>
+  <textarea id="bk" aria-label="Sauvegarde du dossier (JSON)" placeholder="La sauvegarde du dossier apparaît ici. Collez un texte de sauvegarde puis cliquez sur Restaurer."></textarea>
+</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Données ---------- */
+/* ===== Catalogue partagé (thérapeute + patient) ===== */
+var DOMS=[
+ {k:"Contexte",d:"Demande, déclencheur, facteurs de passation",bar:false},
+ {k:"Sécurité",d:"Priorité clinique",bar:false},
+ {k:"Développement",d:"Signes depuis l’enfance",bar:true},
+ {k:"Cognition",d:"Compréhension, abstraction, mémoire, métacognition",bar:true},
+ {k:"Intellectuel",d:"Hyperstimulabilité intellectuelle",bar:true},
+ {k:"Imaginatif",d:"Hyperstimulabilité imaginative",bar:true},
+ {k:"Psychomoteur",d:"Hyperstimulabilité psychomotrice",bar:true},
+ {k:"Sensoriel",d:"Hyperstimulabilité sensorielle, haute sensibilité",bar:true},
+ {k:"Émotionnel",d:"Hyperstimulabilité émotionnelle, empathie",bar:true},
+ {k:"Sens et valeurs",d:"Entéléchie, autonomie, idéalisme, justice",bar:true},
+ {k:"Style",d:"Analytique ou intuitif (descriptif, non officiel)",bar:true},
+ {k:"Régulation",d:"Perfectionnisme, camouflage, récupération",bar:true},
+ {k:"TDAH",d:"Mini-écran différentiel",bar:true},
+ {k:"TSA",d:"Mini-écran différentiel",bar:true},
+ {k:"Comorbidités",d:"Humeur, trauma, DYS, santé, sommeil",bar:true}
+];
+var HYP={psy:"Psychomotrice",sen:"Sensorielle",emo:"Émotionnelle",int:"Intellectuelle",ima:"Imaginative"};
+/* [id, domaine, question thérapeute, ce que cela explore, énoncé patient, type (s=cotation, n=notes, p=pôle), hyperstimulabilité, pôle gauche, pôle droit, 1 = thérapeute seulement] */
+var Q=[
+["CTX01","Contexte","Qu’est-ce qui vous amène aujourd’hui et qu’espérez-vous comprendre ou changer ?","Demande initiale, objectifs, attentes, besoin de validation.","Qu’est-ce qui vous amène aujourd’hui ? Qu’espérez-vous comprendre ou changer ?","n"],
+["CTX02","Contexte","Quand cette question a-t-elle émergé ? Y a-t-il eu un déclencheur ou un diagnostic dans la famille ?","Temporalité, effet miroir, transition, crise, diagnostic d’un proche.","Quand cette question est-elle apparue ? Y a-t-il eu un déclencheur (lecture, diagnostic d’un proche, crise, changement de vie) ?","n"],
+["CTX03","Contexte","Comment évaluez-vous votre stress aujourd’hui et habituellement, de 0 à 10 ?","État actuel et modulation par la situation. À comparer avant, pendant et après l’entretien.","Stress en ce moment","n"],
+["CTX05","Contexte","Y a-t-il des personnes de votre famille (lien du sang) concernées par des atypies ?","Hérédité : haut potentiel, TDAH, TSA, dys, hypersensibilité dans la famille.","Dans ma famille (liens du sang), certaines personnes ont des particularités (haut potentiel, hypersensibilité, TDAH, autisme, dys…). Lesquelles ?","n"],
+["CTX04","Contexte","Le sommeil, les douleurs, les migraines, un traitement ou des substances peuvent-ils modifier votre fonctionnement actuel ?","Facteurs somatiques et contextuels. Cotation = degré d’influence possible.","Mon sommeil, des douleurs, des migraines, un traitement ou des substances influencent mon fonctionnement en ce moment."],
+["SEC01","Sécurité","Y a-t-il actuellement une mise en danger, un trouble alimentaire ou une consommation problématique ?","Priorité clinique et orientation urgente si nécessaire.","Il m’arrive de me mettre en danger, ou d’avoir une consommation (alcool, médicaments, autres) ou un rapport à l’alimentation qui m’inquiète."],
+["SEC02","Sécurité","Y a-t-il actuellement des idées suicidaires ?","Priorité clinique. Explorer fréquence, intensité, projet, moyens, soutien.","Ces derniers temps, j’ai pensé à mettre fin à mes jours."],
+["DEV01","Développement","Comment étiez-vous enfant lorsque vous étiez très intéressé par un sujet ?","Lecture, questions, jeux, collections, construction, imagination.","Enfant, quand un sujet m’intéressait, je m’y plongeais complètement (lecture, questions sans fin, collections, constructions)."],
+["DEV02","Développement","Comment se passaient les apprentissages et les consignes à l’école ?","Rapidité, ennui, erreurs, lenteur, besoin de comprendre, compensation.","À l’école, je comprenais vite certaines choses et je m’ennuyais souvent."],
+["DEV03","Développement","Comment se passaient les relations avec les pairs et les adultes ?","Décalage, solitude, recherche d’adultes, imitation, harcèlement.","Enfant, je me sentais décalé(e) par rapport aux autres enfants, ou plus à l’aise avec les adultes."],
+["DEV04","Développement","Quelles particularités sensorielles ou motrices existaient déjà dans l’enfance ?","Bruit, vêtements, alimentation, lumière, mouvement, recherche ou évitement.","Enfant, j’étais gêné(e) par le bruit, les étiquettes, certaines textures, les odeurs ou la lumière."],
+["DEV05","Développement","Quels commentaires revenaient souvent dans votre entourage ?","« Trop sensible », « trop rapide », « brillant », « paresseux », « dans la lune ».","Mon entourage me disait souvent que j’étais « trop sensible », « dans la lune », « trop rapide » ou « bizarre »."],
+["COG01","Cognition","Avez-vous souvent la sensation de comprendre rapidement avant de pouvoir expliquer comment ?","Vitesse, automatisation, métacognition. Demander un exemple récent et un contre-exemple.","Je comprends souvent très vite, avant de pouvoir expliquer comment j’y suis arrivé(e)."],
+["COG02","Cognition","Avez-vous besoin de comprendre le système, le pourquoi et les liens avant d’apprendre ?","Abstraction, compréhension conceptuelle, rapport aux consignes.","J’ai besoin de comprendre le système, le pourquoi et les liens avant d’apprendre quelque chose."],
+["COG03","Cognition","Pouvez-vous rester concentré très longtemps sur un sujet qui vous intéresse ?","Hyperfocalisation. Comparer avec une tâche peu motivante.","Je peux rester concentré(e) très longtemps sur un sujet qui me passionne."],
+["COG04","Cognition","Comment mémorisez-vous le mieux ?","Images, sons, rythme, logique, répétition, mouvement, contexte émotionnel. Noter la stratégie.","Je retiens très facilement ce qui m’intéresse."],
+["COG05","Cognition","Vous arrive-t-il de ne pas pouvoir montrer votre raisonnement parce que la réponse vous paraît évidente ?","Métacognition, pression, inhibition, explicitation.","Il m’arrive de ne pas pouvoir montrer mon raisonnement parce que la réponse me paraît évidente."],
+["COG06","Cognition","Avez-vous souvent plusieurs hypothèses ou scénarios en même temps ?","Flexibilité, surcharge, rumination, créativité.","J’ai souvent plusieurs hypothèses ou scénarios en tête en même temps."],
+["COG07","Cognition","Comment réagissez-vous lorsque vous devez ralentir, répéter ou suivre une procédure imposée ?","Frustration, tolérance, besoin de contrôle, adaptation.","Je supporte mal de devoir ralentir, répéter ou suivre une procédure imposée."],
+["COG08","Cognition","Quels sujets avez-vous approfondis au point de devenir une personne-ressource ?","Profondeur, autodidaxie, transfert, expertise réelle.","J’ai approfondi des sujets au point de devenir une personne-ressource pour d’autres."],
+["COG09","Cognition","Comment distinguez-vous une intuition, une hypothèse et un fait vérifié ?","Esprit critique et métacognition.","Je distingue bien une intuition, une hypothèse et un fait vérifié."],
+["COG10","Cognition","Avez-vous une grande agilité verbale, et ce depuis votre jeune âge ?","Test de Rocamora (intelligence brute). Ancienneté de l’aisance verbale.","J’ai une grande aisance avec les mots, et c’est le cas depuis mon jeune âge."],
+["COG11","Cognition","Vous a-t-on déjà dit que vous aviez une mémoire exceptionnelle ?","Test de Rocamora. Mémoire rapportée par des tiers. Une bonne mémoire n’est pas une preuve.","On m’a souvent dit que j’avais une très bonne mémoire."],
+["COG12","Cognition","Savez-vous manipuler mentalement beaucoup d’informations, visualiser des systèmes complexes ?","Test de Rocamora. Mémoire de travail subjective, visualisation de systèmes.","Je peux garder en tête beaucoup d’informations à la fois ou visualiser des systèmes complexes."],
+["COG13","Cognition","Faites-vous facilement plusieurs choses à la fois (suivre deux conversations, parler et écrire) ?","Test de Rocamora, HPI Talent. Distinguer des TDAH et dispersion.","Je fais facilement plusieurs choses à la fois (suivre deux conversations, écouter en rêvant…)."],
+["COG14","Cognition","Anticipez-vous des conséquences ou des tendances avant les autres ?","Roeper : modèle de développement, anticipation. Demander un exemple.","J’anticipe souvent des conséquences ou des problèmes avant les autres."],
+["COG15","Cognition","Vos pensées sont-elles très indépendantes, voire divergentes de celles de votre entourage ?","Test de Rocamora. Indépendance de pensée, pensée divergente.","Mes pensées sont très indépendantes et souvent différentes de celles de mon entourage."],
+["COG16","Cognition","Avez-vous tellement d’intérêts ou de talents qu’il est difficile de vous focaliser sur une seule chose ?","Multipotentialité (Hollingworth). Distinguer TDAH, fuite, anxiété.","J’ai tellement d’intérêts que j’ai du mal à me concentrer sur une seule chose de façon satisfaisante."],
+["INT01","Intellectuel","Avez-vous besoin de toujours tout remettre en question ?","Hyperstimulabilité intellectuelle (Rocamora). La curiosité existe dans tous les profils.","J’ai besoin de toujours tout remettre en question.","s","int"],
+["INT02","Intellectuel","Aimez-vous explorer une large variété de théories et d’idées ?","Hyperstimulabilité intellectuelle.","J’aime explorer une grande variété de théories et d’idées.","s","int"],
+["INT03","Intellectuel","Êtes-vous capable d’examiner des idées hors du cadre de votre propre opinion ?","Flexibilité, esprit critique.","Je peux examiner sérieusement des idées qui contredisent mon opinion.","s","int"],
+["INT04","Intellectuel","Aimez-vous la recherche, l’analyse et la pensée théorique ?","Goût pour l’abstraction.","J’aime la recherche, l’analyse et la réflexion théorique.","s","int"],
+["INT05","Intellectuel","La résolution de problèmes est-elle une source d’immense satisfaction ?","Motivation par le défi.","Résoudre un problème difficile me procure une immense satisfaction.","s","int"],
+["INT06","Intellectuel","Les discussions intenses vous fascinent-elles ?","Appétence pour l’échange d’idées.","Les discussions intenses me fascinent.","s","int"],
+["INT07","Intellectuel","Vous pensez-vous excessivement curieux et investigateur ?","Curiosité. Chercher qualité, ancienneté, flexibilité et retentissement.","Je suis excessivement curieux(se) : je cherche à comprendre bien plus loin que la plupart des gens.","s","int"],
+["IMA01","Imaginatif","Écrivez-vous, parlez-vous, pensez-vous ou rêvez-vous au sens figuré des choses ?","Hyperstimulabilité imaginative (Rocamora).","Je pense, je parle ou je rêve souvent au sens figuré (images, métaphores).","s","ima"],
+["IMA02","Imaginatif","Vous arrive-t-il d’embellir une vérité brute pour rendre la chute plus incisive ou amusante ?","Imagination, humour, récit.","J’embellis volontiers une histoire pour la rendre plus drôle ou plus frappante.","s","ima"],
+["IMA03","Imaginatif","Aimez-vous vous exprimer avec une riche association d’images et d’impressions ?","Associations, langage imagé.","J’aime m’exprimer avec beaucoup d’images et d’impressions.","s","ima"],
+["IMA04","Imaginatif","Vous a-t-on dit que vous aviez un sens de l’humour un peu particulier ?","Humour souvent incompris (HPI Talent).","On me dit que j’ai un humour particulier, parfois incompris.","s","ima"],
+["IMA05","Imaginatif","Vous arrive-t-il de recréer des événements pour renforcer votre vision de la vie ? Comment le vivez-vous ?","Ne pas confondre imagination, dissociation, rumination ou croyances inhabituelles.","Il m’arrive de recréer ou de réarranger des événements dans ma tête pour qu’ils collent à ma vision de la vie.","s","ima"],
+["IMA06","Imaginatif","Avez-vous une imagination très vivante, une grande capacité de visualisation ?","Visualisation, imagination débordante.","J’ai une imagination très vivante et je visualise facilement des scènes ou des systèmes.","s","ima"],
+["PSY01","Psychomoteur","Êtes-vous très énergique ? Vous reproche-t-on cette énergie ?","Hyperstimulabilité psychomotrice (lien TDAH).","J’ai beaucoup d’énergie, et on me l’a déjà reproché.","s","psy"],
+["PSY02","Psychomoteur","Aimez-vous l’activité physique intense ou le mouvement ? Exemples.","Besoin de mouvement.","J’ai besoin d’activité physique intense ou de bouger souvent.","s","psy"],
+["PSY03","Psychomoteur","Vous sentez-vous constamment poussé à agir, incapable de vous détendre ?","Agitation interne, difficulté à ralentir.","Je me sens constamment poussé(e) à agir et j’ai du mal à me détendre.","s","psy"],
+["PSY04","Psychomoteur","Selon vous, êtes-vous impulsif ?","Impulsivité. Dépister TDAH, anxiété, substances, manque de sommeil.","Je suis impulsif(ve) : j’agis ou je parle avant d’avoir réfléchi.","s","psy"],
+["PSY05","Psychomoteur","Avez-vous des tics ou habitudes nerveuses (ongles, objets mâchés, jambes qui bougent) ?","Tension corporelle, autorégulation.","J’ai des habitudes nerveuses (ronger les ongles, mâcher des objets, bouger les jambes…).","s","psy"],
+["PSY06","Psychomoteur","Vous reproche-t-on un débit de parole trop rapide ?","Débit, impatience, vitesse de pensée.","On me reproche de parler trop vite.","s","psy"],
+["PSY07","Psychomoteur","Êtes-vous workaholic ?","Surinvestissement du travail. Explorer épuisement et évitement.","Je travaille ou je m’active au-delà du raisonnable, sans réussir à m’arrêter.","s","psy"],
+["SEN01","Sensoriel","Quels sons, lumières, odeurs, textures, contacts ou environnements vous gênent-ils ?","Seuil sensoriel, déclencheurs, évitements, aménagements.","Certains sons, lumières, odeurs, textures, contacts ou environnements me gênent beaucoup plus que la plupart des gens.","s","sen"],
+["SEN02","Sensoriel","Remarquez-vous des changements subtils dans une pièce, une ambiance ou le visage d’une personne ?","Détection fine. Demander un exemple et vérifier les erreurs d’interprétation possibles.","Je remarque des changements subtils dans une pièce, une ambiance ou le visage de quelqu’un.","s","sen"],
+["SEN03","Sensoriel","Vos réactions émotionnelles sont-elles plus intenses que ce que votre entourage attend ?","Intensité, ancienneté, trait ou état.","Mes réactions émotionnelles sont plus intenses que ce que mon entourage attend.","s","emo"],
+["SEN04","Sensoriel","Avez-vous besoin de vous isoler pour récupérer après les interactions ou les stimulations ?","Récupération, évitement, durée, stratégies.","J’ai besoin de m’isoler pour récupérer après des interactions ou des stimulations.","s"],
+["SEN05","Sensoriel","Êtes-vous particulièrement touché par la musique, l’art, la beauté ou les récits ?","Sensibilité esthétique, non spécifique du HPI.","La musique, l’art, la beauté ou les récits me touchent profondément, parfois jusqu’aux larmes.","s","sen"],
+["SEN06","Sensoriel","Les émotions des autres vous envahissent-elles ou sont-elles difficiles à identifier ?","Empathie affective, cognitive, contagion, alexithymie.","Les émotions des autres m’envahissent ou me sont difficiles à identifier.","s","emo"],
+["SEN07","Sensoriel","Votre corps manifeste-t-il la surcharge par agitation, tics, mutisme, pleurs, colère, fatigue ou douleurs ?","Déclencheurs, régulation, différentiel TDAH, anxiété, TSA.","Quand je suis surchargé(e), mon corps réagit (agitation, tics, mutisme, pleurs, colère, fatigue, douleurs).","s","sen"],
+["SEN08","Sensoriel","Recherchez-vous parfois de fortes stimulations pour vous sentir vivant ou régulé ?","Recherche de stimulation. À distinguer d’impulsivité, TDAH, addiction, hyporéactivité.","Je recherche parfois de fortes stimulations pour me sentir vivant(e) ou apaisé(e).","s","sen"],
+["SEN09","Sensoriel","Êtes-vous enclin à trop manger ou boire (pas forcément de l’alcool), simplement par plaisir ?","Hyperstimulabilité sensorielle (Rocamora). Vérifier alimentation et addictions.","Je mange ou je bois facilement plus que prévu, simplement par plaisir.","s","sen"],
+["SEN10","Sensoriel","Les nouvelles expériences sensorielles vous attirent-elles (nourriture, musique, lieux, sport extrême) ?","Hyperstimulabilité sensorielle (Rocamora). Prise de risque.","Les nouvelles expériences sensorielles m’attirent fortement (goûts, musiques, lieux, sensations).","s","sen"],
+["SEN11","Sensoriel","Quand vous vous souvenez d’une expérience, retrouvez-vous aussi les aspects sensoriels ? Exemples précis.","Mémoire sensorielle (Rocamora).","Quand je repense à un souvenir, je retrouve aussi les sensations (odeurs, sons, lumières, textures).","s","sen"],
+["EMO01","Émotionnel","Avez-vous des montagnes russes émotionnelles, des émotions très intenses positives ou négatives ?","Hyperstimulabilité émotionnelle. Distinguer trait stable, trouble de l’humeur, trauma.","Mes émotions passent par des hauts et des bas très marqués.","s","emo"],
+["EMO02","Émotionnel","Savez-vous décrire vos sentiments avec beaucoup de précision ?","Conscience émotionnelle (Rocamora).","Je sais décrire mes sentiments avec beaucoup de précision.","s","emo"],
+["EMO03","Émotionnel","Avez-vous des attachements émotionnels très intenses aux autres, en dehors de la famille ?","Intensité des attachements. Distinguer dépendance affective.","Je m’attache de façon très intense aux autres, même en dehors de ma famille.","s","emo"],
+["EMO04","Émotionnel","Vos émotions vous mènent-elles à des considérations philosophiques ?","Profondeur émotionnelle (Rocamora).","Mes émotions profondes me mènent à des questionnements philosophiques.","s","emo"],
+["EMO05","Émotionnel","Savez-vous vous protéger de l’empathie ou de la compassion que vous ressentez pour les autres ?","Cotation haute = difficulté à se protéger. Empathie affective et cognitive.","J’ai du mal à me protéger de l’empathie ou de la compassion que je ressens pour les autres.","s","emo"],
+["ENT01","Sens et valeurs","Avez-vous une vision, un projet ou une direction intérieure qui organise vos choix ?","Entéléchie comme axe narratif, sans valeur diagnostique. Ne pas présupposer une réponse attendue.","Une vision, un projet ou une direction intérieure organise mes choix."],
+["ENT02","Sens et valeurs","Qu’est-ce qui vous donne le sentiment d’être pleinement vivant ou utile ?","Sens, contribution, valeurs, énergie.","Certaines activités me donnent le sentiment d’être pleinement vivant(e) ou utile."],
+["ENT03","Sens et valeurs","Vos choix sont-ils alignés avec vos valeurs ou surtout avec les attentes des autres ?","Autonomie, suradaptation, loyauté, contraintes relationnelles. Cotation haute = alignés sur ses valeurs.","Mes choix sont alignés avec mes valeurs plutôt qu’avec les attentes des autres."],
+["ENT04","Sens et valeurs","Quelles injustices vous touchent le plus et comment agissez-vous concrètement ?","Idéalisme, justice, impuissance, militantisme, surcharge.","Certaines injustices me touchent très fort, et j’agis concrètement contre elles."],
+["ENT05","Sens et valeurs","Qu’est-ce qui vous fait douter de votre légitimité ?","Imposteur, estime de soi, dépendance au regard.","Je doute de ma légitimité (je me sens imposteur, pas à ma place)."],
+["ENT06","Sens et valeurs","Continuez-vous à croire en votre vision même quand personne n’y croit ?","Entéléchie (Rocamora, partie 2). Persévérance, autodétermination.","Je continue à croire en ma vision même quand personne ne la partage."],
+["ENT07","Sens et valeurs","Vous sentez-vous très impliqué dans le façonnement de votre destin, motivé à devenir tout ce dont vous êtes capable ?","Entéléchie : force intérieure orientée vers la réalisation. Explorer agency et contraintes réelles.","Je me sens responsable de façonner mon destin et motivé(e) à devenir tout ce dont je suis capable."],
+["ENT08","Sens et valeurs","Cherchez-vous à comprendre le sens de la vie ? Voulez-vous apporter une contribution sensée ?","Quête de sens et d’authenticité (Rocamora, partie 5). Non spécifique.","Je cherche à comprendre le sens de la vie et je veux apporter une contribution qui compte."],
+["ENT09","Sens et valeurs","Face à ce qui est, pensez-vous sans cesse à ce qui pourrait être ? Voulez-vous améliorer le monde ?","Idéalisme (Rocamora, partie 9). Évaluer souplesse et charge émotionnelle.","Face à ce qui est, je pense sans cesse à ce qui pourrait être, et je veux améliorer le monde."],
+["ENT10","Sens et valeurs","L’injustice ou l’immoralité peuvent-elles vous rendre malade ? Vous sacrifiez-vous pour des causes ?","Idéalisme et surcharge. Distinguer idéalisme, impuissance et épuisement.","L’injustice ou l’immoralité peuvent me rendre physiquement malade, et je me sacrifie parfois pour des causes."],
+["ENT11","Sens et valeurs","Êtes-vous particulièrement conscient de ce que vous êtes ? Pratiquez-vous l’introspection ?","Introspection, connaissance de soi (autonomie, Silverman).","Je suis très tourné(e) vers l’introspection et la connaissance de moi-même."],
+["PRO01","Style","Quand vous décrivez une situation, partez-vous plutôt des faits et des étapes, ou des images, analogies, émotions et possibilités ?","Question comparative, sans valeur hiérarchique. Placer le curseur d’après la réponse et des exemples.","","p",null,"Je pars des faits, des étapes et de la logique.","Je pars des images, des analogies, des émotions et des possibilités."],
+["PRO02","Style","Préférez-vous approfondir un sujet à la fois ou passer d’un domaine à l’autre selon les associations ?","Profondeur, multipotentialité, distractibilité.","","p",null,"J’approfondis un seul sujet à la fois.","Je passe d’un domaine à l’autre au fil des associations."],
+["PRO03","Style","Dans un problème complexe, commencez-vous par décomposer, visualiser le système ou suivre une intuition ?","Style de résolution. Demander un exemple professionnel ou quotidien.","","p",null,"Je décompose le problème en étapes.","Je visualise l’ensemble ou je suis mon intuition."],
+["PRO04","Style","Comment vivez-vous le décalage avec les autres ?","Souffrance, indifférence, camouflage, recherche de pairs.","Je me sens décalé(e) par rapport aux autres."],
+["PRO05","Style","Dans quels environnements êtes-vous le plus performant et dans lesquels vous vous effondrez ?","Effet du contexte, stimulation, sécurité, charge sociale.","Mon efficacité dépend fortement de l’environnement : très bonne dans certains, effondrée dans d’autres."],
+["PRO06","Style","Face à une décision, vérifiez-vous méthodiquement ou suivez-vous votre intuition ? L’écoutez-vous ?","Test de Rocamora (intuition). Distinguer intuition, hypothèse, fait vérifié.","","p",null,"Je vérifie et je m’appuie sur des preuves avant de décider.","Je me fie d’abord à mon intuition."],
+["PRO07","Style","Êtes-vous plutôt attentif aux détails pratiques ou à la vision d’ensemble ?","Vision globale ou séquentielle (HPI Talent).","","p",null,"Je m’attache aux détails précis et concrets.","Je vois d’abord l’ensemble, la vision globale."],
+["PRO08","Style","Quand vous expliquez, êtes-vous factuel et démonstratif, ou plutôt imagé, métaphorique, narratif ?","Style d’expression. Observer aussi la pragmatique en entretien.","","p",null,"J’explique de façon factuelle et structurée.","J’explique avec des images, des métaphores, des récits."],
+["PRO09","Style","Histoire d’une cheminée (fin d’entretien) : la personne personnifie-t-elle la cheminée ou reste-t-elle technique ?","Exercice non standardisé de la formation. La cheminée représente la personne. Technique et missions concrètes : tendance laminaire ; personnification, émotions, relations : tendance complexe. Observer aussi la fin du récit (entéléchie).","","p",null,"Récit technique : construction, missions concrètes.","Cheminée personnifiée : émotions, relations, sens.",1],
+["PRO10","Style","Vos pensées partent-elles en arborescence, une idée en appelant dix autres ?","Pensée arborescente : non spécifique, ne prouve pas un HPI ni un THPI.","Mes pensées partent en arborescence : une idée en appelle dix autres, très vite."],
+["REG01","Régulation","Que se passe-t-il si votre travail n’est pas parfait ?","Peur, honte, évitement, correction, souplesse.","Si mon travail n’est pas parfait, je ressens de la peur ou de la honte, ou je l’évite."],
+["REG02","Régulation","Votre exigence vous aide-t-elle davantage qu’elle ne vous bloque ?","Bénéfices, coût, flexibilité. Une cotation haute signifie que l’exigence bloque.","Mon exigence me bloque plus qu’elle ne m’aide."],
+["REG03","Régulation","Vous arrive-t-il de procrastiner parce que vous ne savez pas comment atteindre votre standard ?","Perfectionnisme, TDAH, anxiété, fatigue.","Je procrastine parce que je ne sais pas comment atteindre mon standard."],
+["REG04","Régulation","Vous sentez-vous obligé de jouer un rôle pour être accepté ?","Camouflage, faux-self, identité, relations.","Je me sens obligé(e) de jouer un rôle pour être accepté(e)."],
+["REG05","Régulation","Avez-vous tendance à minimiser vos réussites ou à les attribuer à la chance ?","Imposteur et estime de soi.","Je minimise mes réussites ou je les attribue à la chance."],
+["REG06","Régulation","Comment posez-vous vos limites et vos besoins ?","Autonomie, assertivité, surcharge, dépendance. Une cotation haute signifie une difficulté.","J’ai du mal à poser mes limites et à exprimer mes besoins."],
+["REG07","Régulation","Comment récupérez-vous après une journée dense ?","Sommeil, solitude, mouvement, stimulation, soutien. Une cotation haute signifie un besoin de récupération important.","Après une journée dense, j’ai besoin d’un long temps de récupération."],
+["REG08","Régulation","Craignez-vous énormément l’échec ?","Perfectionnisme (Rocamora, partie 7). Peur de l’échec, évitement.","Je crains énormément l’échec."],
+["REG09","Régulation","Êtes-vous envahi par le doute et l’autocritique ? Vous sentez-vous incapable de rencontrer vos propres standards ?","Exigence, autocritique, honte (Silverman). Distinguer exigence, TOC, anxiété, trauma.","Le doute et l’autocritique m’envahissent ; j’ai le sentiment de ne jamais atteindre mes propres standards."],
+["REG10","Régulation","Vous reproche-t-on des attentes exceptionnelles ou inadéquates envers les autres ?","Exigence envers autrui (Rocamora). Impact relationnel.","On me reproche d’attendre énormément des autres."],
+["REG11","Régulation","Avez-vous besoin d’observer longuement les gens avant de les approcher ? D’un espace vital ?","Introversion (Rocamora, partie 8). L’introversion ne signifie ni anxiété sociale ni TSA.","J’ai besoin d’observer longuement les gens avant de les approcher, et d’un espace vital protégé."],
+["REG12","Régulation","Êtes-vous si difficile à appréhender que même vos proches ne vous connaissent pas vraiment ?","Introversion, masque, caméléon (Lovecky).","Même mes proches ne me connaissent pas vraiment."],
+["TDA01","TDAH","Avant 12 ans, quels exemples documentés montrent une difficulté durable d’attention, d’organisation ou d’impulsivité ?","Critère développemental DSM-5. Demander des exemples et une source tierce.","","s",null,null,null,1],
+["TDA02","TDAH","Ces difficultés apparaissent-elles dans au moins deux contextes ?","Transversalité DSM-5 : maison, école, travail, relations.","","s",null,null,null,1],
+["TDA03","TDAH","Avez-vous des oublis, pertes d’objets, tâches inachevées ou difficultés à estimer le temps ?","Inattention et fonctionnement exécutif.","J’oublie souvent, je perds des objets, je laisse des tâches inachevées ou j’estime mal le temps."],
+["TDA04","TDAH","Avez-vous une agitation interne, une impatience, des interruptions ou une impulsivité fréquente ?","Hyperactivité-impulsivité, agitation interne.","J’ai une agitation intérieure, de l’impatience, ou je coupe la parole."],
+["TDA05","TDAH","Vos difficultés diminuent-elles avec la nouveauté, l’urgence ou un sujet passionnant ?","Variabilité attentionnelle et compensation. Le haut potentiel peut masquer certaines difficultés.","Mes difficultés d’attention diminuent beaucoup avec la nouveauté, l’urgence ou un sujet passionnant."],
+["TDA06","TDAH","Vous laissez-vous facilement distraire par les stimuli extérieurs ? Faites-vous des étourderies ?","DSM-5 inattention : distractibilité, fautes d’étourderie.","Je suis facilement distrait(e) par ce qui m’entoure et je fais des étourderies."],
+["TDA07","TDAH","Évitez-vous ou faites-vous à contrecœur les tâches qui demandent un effort mental soutenu ?","DSM-5 inattention. Distinguer ennui, anxiété et perfectionnisme.","J’évite ou je fais à contrecœur les tâches qui demandent un effort mental soutenu et peu stimulant."],
+["TDA08","TDAH","Semblez-vous ailleurs quand on vous parle ? Avez-vous du mal à suivre les consignes jusqu’au bout ?","DSM-5 inattention.","On me dit que je n’écoute pas, ou que je semble ailleurs quand on me parle."],
+["TDA09","TDAH","Avez-vous le sentiment d’être « trop » intense, instable ou immature émotionnellement ?","Formation, module 2 : intensité émotionnelle perçue dans le TDAH, moins visible à l’âge adulte.","J’ai le sentiment d’être « trop » intense ou instable émotionnellement."],
+["TSA01","TSA","Depuis l’enfance, comment compreniez-vous les règles implicites, les sous-entendus et le tour de parole ?","Communication sociale et pragmatique. Ne pas conclure à partir d’un seul trait.","Depuis l’enfance, les règles implicites, les sous-entendus et le tour de parole ne sont pas évidents pour moi."],
+["TSA02","TSA","Avez-vous besoin de préparer, répéter ou contrôler les interactions sociales ?","Camouflage et stratégies sociales.","Je prépare, je répète ou je contrôle mes interactions sociales."],
+["TSA03","TSA","Comment réagissez-vous aux changements imprévus, transitions et incertitudes ?","Besoin d’immuabilité et flexibilité.","Les changements imprévus, les transitions et l’incertitude me déstabilisent beaucoup."],
+["TSA04","TSA","Avez-vous des intérêts très intenses, des routines ou des gestes de régulation importants ?","Intérêts restreints, répétitions, autorégulation.","J’ai des intérêts très intenses, des routines ou des gestes de régulation importants pour moi."],
+["TSA05","TSA","Le camouflage social vous coûte-t-il après coup ?","Fatigue, mutisme, irritabilité, effondrement.","Après avoir « fait comme il faut » en société, je suis épuisé(e), irritable ou muet(te)."],
+["TSA06","TSA","Avez-vous du mal à interpréter le non-verbal (regard, gestes, ton) et à ajuster votre comportement au contexte ?","DSM-5 critère A : comportements non verbaux, ajustement au contexte.","J’ai du mal à lire ou à ajuster le non-verbal (regard, gestes, ton) selon le contexte."],
+["TSA07","TSA","Avez-vous besoin d’un « décodeur social » pour comprendre les situations avec les autres ?","Formation, module 2 : double exceptionnalité, difficultés sociales plus grandes.","J’aurais besoin d’un « décodeur social » pour comprendre les situations avec les autres."],
+["TSA08","TSA","Ne vous sentez-vous à l’aise dans aucune des deux « familles » (neurotypiques et hauts potentiels) ?","Formation, module 2 : sentiment de décalage plus grand en cas de double exceptionnalité.","Je ne me sens à l’aise dans aucun groupe, pas même parmi les personnes qui me ressemblent."],
+["COM01","Comorbidités","Votre humeur, votre sommeil ou votre énergie ont-ils connu des épisodes nettement différents ?","Anxiété, dépression, troubles de l’humeur. Distinguer trait stable et épisode.","Mon humeur, mon sommeil ou mon énergie ont connu des périodes nettement différentes (très bas, ou très haut et accéléré)."],
+["COM02","Comorbidités","Avez-vous vécu des événements traumatiques ou une période de stress chronique influençant votre sensibilité ?","Hypervigilance, dissociation, évitement, déclencheurs.","J’ai vécu des événements traumatiques ou une longue période de stress qui ont influencé ma sensibilité."],
+["COM03","Comorbidités","Existe-t-il une histoire de difficultés de lecture, orthographe, calcul, coordination ou langage ?","DYS, langage, aménagements.","J’ai eu des difficultés de lecture, d’orthographe, de calcul, de coordination ou de langage."],
+["COM04","Comorbidités","Existe-t-il une douleur chronique, des migraines, une maladie, un traitement ou une consommation influençant vos performances ?","Facteurs somatiques et pharmacologiques.","Une douleur chronique, des migraines, une maladie, un traitement ou une consommation influencent mes performances."],
+["COM05","Comorbidités","Éprouvez-vous des craintes ou une anxiété très élevées, au point de vous demander si vous êtes dépressif ?","Différentiel anxiété et dépression (Rocamora, émotionnel). Trait stable ou épisode.","J’éprouve de l’anxiété ou des craintes très fortes, au point de me demander si je ne suis pas dépressif(ve)."],
+["COM06","Comorbidités","Dormez-vous mal ? Vous couchez-vous tard ?","Sommeil : insomnie, rumination nocturne (adulte surdoué, Bost).","Je me couche tard ou je dors mal (insomnies, esprit qui ne s’arrête pas)."],
+["COM07","Comorbidités","Y a-t-il eu des périodes de dépendance (alcool, drogues, autres) ?","Addictions. Priorité clinique si présentes.","J’ai eu ou j’ai une dépendance (alcool, drogues, autres)."],
+["CTX06","Contexte","Comment vous sentez-vous face à ces questions ? Quel est votre niveau de stress à la fin ?","Comparer avec le stress du début. Noter le ressenti sans en tirer de critère diagnostique.","Comment vous êtes-vous senti(e) en répondant à ces questions ?","n"],
+["COG17", "Cognition", "Diriez-vous que vos pensées sont souvent trop divergentes ?", "Test de Rocamora (partie 6). Distinguer pensée divergente créative, dispersion, rumination et TDAH.", "Mes pensées partent souvent dans plusieurs directions à la fois, au point de me disperser."],
+["COG18", "Cognition", "Avez-vous une grande intuition ? Et si oui, l’écoutez-vous ?", "Test de Rocamora (partie 6). Demander des exemples où l’intuition s’est révélée juste ou fausse.", "J’ai une grande intuition, et je l’écoute."],
+["COG19", "Cognition", "Vous faites-vous rapidement une opinion sur les choses ou les personnes ?", "Test de Rocamora (partie 6). Rapidité de jugement : demander la révisabilité de l’opinion.", "Je me fais rapidement une opinion sur les situations ou les personnes."],
+["COG20", "Cognition", "Vous a-t-on dit que vous aviez de multiples talents ?", "Test de Rocamora (partie 6). Talents rapportés par des tiers : domaines et niveau réel.", "On m’a souvent dit que j’avais de multiples talents."],
+["ENT12", "Sens et valeurs", "Diriez-vous que votre comportement traduit toujours une orientation vers un but précis ?", "Test de Rocamora (partie 1). Entéléchie : but, direction. Évaluer la souplesse et la pression.", "Mon comportement est presque toujours orienté vers un but précis."],
+["ENT13", "Sens et valeurs", "Malgré les critiques, les autres sont-ils attirés par votre vision et désirent-ils y participer ?", "Test de Rocamora (partie 1). Leadership, adhésion des autres à la vision. Demander un exemple.", "Malgré les critiques, d’autres sont attirés par ma vision et veulent y participer."],
+["ENT14", "Sens et valeurs", "Aimez-vous les expériences liées au psychisme, aux idées métaphysiques, mystiques ou spirituelles ?", "Test de Rocamora (parties 6 et 7). Intérêt spirituel ou existentiel. Non spécifique : ne prouve rien seul.", "Les expériences psychiques, métaphysiques, mystiques ou spirituelles m’attirent, ou m’ont attiré(e)."],
+["ENT15", "Sens et valeurs", "Êtes-vous intéressé par la mort et les possibilités d’une expérience post-mortem ?", "Test de Rocamora (partie 7). Distinguer curiosité existentielle et idées suicidaires : en cas de doute, reprendre SEC02.", "Les grandes questions sur la mort et sur ce qu’il y a après m’intéressent, comme sujet de curiosité ou de réflexion."],
+["ENT16", "Sens et valeurs", "Avez-vous déjà fait l’expérience d’une transformation intrapsychique ?", "Test de Rocamora (partie 7). Désintégration positive (Dąbrowski) : crise de sens, remaniement. Demander un exemple et le contexte.", "J’ai vécu une transformation profonde de ma façon de me voir ou de voir le monde."],
+["ENT17", "Sens et valeurs", "Montrez-vous un haut niveau de responsabilité et d’intégrité morale dans votre vie de tous les jours ?", "Test de Rocamora (partie 9). Éthique au quotidien. Évaluer rigidité et retentissement.", "Je tiens à un haut niveau de responsabilité et d’intégrité dans ma vie de tous les jours."],
+["ENT18", "Sens et valeurs", "Essayez-vous de comprendre la nature ou le sens de la vie ? Avez-vous beaucoup lu ou pratiqué une méthode pour cela ?", "Test de Rocamora (partie 7). Quête de sens : noter lectures, pratiques, thérapies, spiritualité.", "Qu’ai-je lu ou pratiqué pour comprendre le sens de ma vie (lectures, thérapies, spiritualité, autres) ?", "n"],
+["REG13", "Régulation", "Avez-vous peur d’en apprendre plus sur vous ?", "Test de Rocamora (partie 8). Peur de la connaissance de soi, protection, évitement.", "J’ai peur d’en apprendre davantage sur moi."],
+["REG14", "Régulation", "Êtes-vous déterminé à faire de votre mieux à tout prix, poussé à vous réaliser à la perfection ?", "Test de Rocamora (partie 8). Perfectionnisme comme moteur. Évaluer le coût (fatigue, burn-out).", "Je suis déterminé(e) à faire de mon mieux à tout prix, et poussé(e) à me réaliser de façon parfaite."],
+["REG15", "Régulation", "Votre perfectionnisme est-il plutôt une force ou un handicap dans votre vie ?", "Test de Rocamora (partie 8). Demander des exemples dans les deux sens.", "Mon perfectionnisme est-il plutôt une force ou un handicap ? Donnez un exemple dans chaque sens.", "n"],
+["REG16", "Régulation", "Avez-vous besoin d’un espace vital ? Comment le mettez-vous en place ?", "Test de Rocamora (partie 8). Besoin d’espace : stratégies, limites posées, coût relationnel.", "De quel espace vital ai-je besoin, et comment est-ce que je le mets en place ?", "n"],
+["EMO06", "Émotionnel", "Savez-vous vous protéger de l’empathie ou de la compassion que vous ressentez pour les autres ? Comment ?", "Test de Rocamora (partie 4). Stratégies de protection émotionnelle : efficaces, coûteuses ou absentes.", "Comment est-ce que je me protège de l’empathie ou de la compassion que je ressens pour les autres ?", "n"],
+["SEN12", "Sensoriel", "Quand vous vous souvenez d’une expérience, quels aspects sensoriels reviennent ? Donnez des exemples précis.", "Test de Rocamora (partie 3). Mémoire sensorielle : canal dominant et exemples.", "Quand je repense à une expérience, quels aspects sensoriels me reviennent (odeurs, sons, lumières, goûts, textures) ? Un exemple précis.", "n"],
+["PRO11", "Style", "Préférez-vous la profondeur, en vous concentrant sur une activité à la fois, ou la variété ?", "Test de Rocamora (partie 7). Profondeur ou variété : distinguer multipotentialité, dispersion et TDAH.", "", "p", null, "Je préfère la profondeur : une activité ou un sujet à la fois, jusqu’au bout.", "Je préfère la variété : plusieurs activités ou sujets en parallèle."]
+];
+var NOTES_ONLY={},POLE_IDS={},NOPAT={},QI={};
+Q.forEach(function(q){QI[q[0]]=q;if(q[5]==="n")NOTES_ONLY[q[0]]=1;if(q[5]==="p")POLE_IDS[q[0]]=1;if(q[9]===1)NOPAT[q[0]]=1});
+
+/* ===== Fonctions partagées ===== */
+function enc(o){return "DOUANCE1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function dec(t){t=String(t||"");var i=t.indexOf("DOUANCE1:");if(i<0)throw new Error("format");var b=t.slice(i+9).replace(/[^A-Za-z0-9+\/=]/g,"");return JSON.parse(decodeURIComponent(escape(atob(b))))}
+function radarSvg(items){
+  var cx=190,cy=165,R=105,n=items.length,i,s="";
+  function pt(k,r){var a=-Math.PI/2+2*Math.PI*k/n;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]}
+  for(var ring=1;ring<=3;ring++){var p=[];for(i=0;i<n;i++){var q=pt(i,R*ring/3);p.push(q[0].toFixed(1)+","+q[1].toFixed(1))}s+='<polygon points="'+p.join(" ")+'" fill="none" stroke="var(--line)" stroke-width="1"/>'}
+  for(i=0;i<n;i++){var e=pt(i,R);s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+e[0].toFixed(1)+'" y2="'+e[1].toFixed(1)+'" stroke="var(--line)" stroke-width="1"/>'}
+  var dp=[];items.forEach(function(it,k){var v=it.v==null?0:Math.max(0,Math.min(3,it.v));var q=pt(k,R*v/3);dp.push(q[0].toFixed(1)+","+q[1].toFixed(1))});
+  s+='<polygon points="'+dp.join(" ")+'" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/>';
+  items.forEach(function(it,k){
+    if(it.v!=null){var q=pt(k,R*Math.min(3,it.v)/3);s+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="4" fill="var(--accent)"/>'}
+    var l=pt(k,R+16),anc=l[0]<cx-8?"end":(l[0]>cx+8?"start":"middle"),dy=l[1]<cy-R+4?-2:(l[1]>cy+R-8?14:5);
+    s+='<text x="'+l[0].toFixed(1)+'" y="'+(l[1]+dy).toFixed(1)+'" text-anchor="'+anc+'" font-size="13" font-weight="600" fill="var(--ink)">'+it.label+'</text>';
+    s+='<text x="'+l[0].toFixed(1)+'" y="'+(l[1]+dy+14).toFixed(1)+'" text-anchor="'+anc+'" font-size="12" fill="var(--muted)">'+(it.v==null?"–":it.v.toFixed(1).replace(".",","))+' / 3</text>';
+  });
+  s+='<text x="'+(cx+4)+'" y="'+(cy-R/3+11)+'" font-size="10" fill="var(--muted)">1</text><text x="'+(cx+4)+'" y="'+(cy-2*R/3+11)+'" font-size="10" fill="var(--muted)">2</text><text x="'+(cx+4)+'" y="'+(cy-R+11)+'" font-size="10" fill="var(--muted)">3</text>';
+  return '<svg viewBox="0 0 380 350" role="img" aria-label="Graphique en radar des cinq hyperstimulabilités" style="width:100%;max-width:440px;height:auto;display:block;margin:0 auto">'+s+'</svg>';
+}
+function poleSliderHtml(val,lo,hi){
+  var pos=Math.max(0,Math.min(100,(val+1)/2*100));
+  return '<div class="pslide"><div class="pends"><span>'+lo+'</span><span>'+hi+'</span></div><div class="ptrack" role="img" aria-label="Position entre les deux pôles"><i style="left:'+pos+'%"></i></div></div>';
+}
+
+/* ===== Récap HPI et besoins fondamentaux (partagé) ===== */
+var CARAC=[["rapid", "Apprentissage et compréhension rapides", "Vous comprenez et retenez vite ce qui vous intéresse, parfois avant de pouvoir expliquer comment.", ["COG01", "COG04", "COG10", "COG11", "DEV02"]], ["arbo", "Pensée en arborescence et vision globale", "Une idée en appelle dix autres, vous voyez l’ensemble, les liens et les conséquences.", ["PRO10", "COG06", "COG12", "COG14"]], ["cur", "Curiosité et intérêts multiples", "Vous cherchez à comprendre en profondeur et vous touchez à beaucoup de domaines.", ["INT07", "INT02", "INT04", "COG16", "COG20", "COG08"]], ["conc", "Concentration intense sur ce qui passionne", "Une attention très profonde sur ce qui vous intéresse, bien plus faible quand l’intérêt manque.", ["COG03", "DEV01"]], ["multi", "Plusieurs choses à la fois", "Vous suivez plusieurs conversations, tâches ou idées en parallèle.", ["COG13", "COG12"]], ["sens", "Sensibilité sensorielle", "Vos sens captent davantage de détails, avec plaisir ou avec gêne.", ["SEN01", "SEN02", "SEN07", "SEN11"]], ["emo", "Intensité émotionnelle et empathie", "Des émotions vives et profondes, et une forte résonance avec celles des autres.", ["SEN03", "EMO01", "EMO03", "SEN06", "EMO05", "SEN05"]], ["ener", "Énergie et intensité", "Beaucoup d’énergie, un besoin de bouger, de faire, de parler vite.", ["PSY01", "PSY02", "PSY03", "PSY06"]], ["ima", "Imagination, créativité et humour", "Images mentales, métaphores, scénarios, humour parfois incompris.", ["IMA01", "IMA02", "IMA03", "IMA04", "IMA05", "IMA06"]], ["vals", "Valeurs, justice et idéalisme", "Un fort sens de la justice, de l’éthique et de ce qui pourrait être mieux.", ["ENT04", "ENT09", "ENT10", "ENT17", "ENT03"]], ["vision", "Quête de sens et vision", "Une direction intérieure, le besoin que ce que vous faites compte.", ["ENT01", "ENT02", "ENT06", "ENT07", "ENT08", "ENT12", "ENT13"]], ["perf", "Perfectionnisme et grande lucidité", "Une exigence élevée et une conscience aiguë de ses propres limites, qui peut nourrir le doute.", ["REG01", "REG02", "REG08", "REG09", "REG14", "REG10"]], ["indep", "Pensée indépendante et esprit critique", "Vous questionnez volontiers, y compris l’autorité non justifiée, et pensez par vous-même.", ["COG15", "INT01", "INT03", "COG07", "COG09"]], ["intui", "Intuition et jugement rapide", "Vous ressentez vite les situations et vous vous faites vite une opinion.", ["COG18", "COG19", "COG01"]], ["intro", "Introspection et conscience de soi", "Vous vous observez, vous nommez finement ce que vous ressentez et vous vous questionnez sur vous-même.", ["ENT11", "EMO02", "EMO04", "ENT16"]], ["deco", "Sentiment de décalage", "L’impression de ne pas être comme les autres, ou de ne pas être vraiment connu(e).", ["DEV03", "DEV05", "PRO04", "REG12"]]];
+var NEEDS=[["stim", "Stimulation intellectuelle et complexité", ["INT01", "INT02", "INT04", "INT05", "INT06", "INT07", "COG16"], 0, "Un cerveau qui traite beaucoup d’informations a besoin de matière à penser. Sans défi, l’ennui, l’agacement ou le sentiment de tourner à vide peuvent s’installer.", ["Réservez chaque semaine un temps pour un sujet qui vous passionne.", "Cherchez des tâches ou des projets qui comportent un vrai défi.", "Entourez-vous de personnes avec qui approfondir et débattre."], "Ennui, procrastination, sentiment de stagner."], ["sens", "Sens et cohérence", ["ENT01", "ENT02", "ENT06", "ENT07", "ENT08", "ENT12", "ENT03"], 0, "Ce que vous faites compte surtout s’il a du sens. Quand une activité paraît vide ou contraire à vos valeurs, l’énergie chute vite.", ["Écrivez en une phrase ce qui donne du sens à votre vie en ce moment.", "Pour chaque grand choix, demandez-vous : est-ce aligné avec mes valeurs ?", "Mettez au moins une activité porteuse de sens, même petite, dans votre semaine."], "Démotivation, sentiment de passer à côté de sa vie."], ["compr", "Comprendre avant d’agir", ["COG02", "COG05", "COG07"], 0, "Vous apprenez mieux quand vous voyez le système d’ensemble et le pourquoi. Des consignes sans explication peuvent bloquer ou irriter.", ["Demandez le but et le contexte avant de commencer.", "Faites-vous d’abord une carte d’ensemble (schéma, carte mentale), puis les détails.", "Autorisez-vous à poser vos « pourquoi » sans vous excuser."], "Blocage face aux consignes floues ou arbitraires."], ["mouv", "Mouvement et décharge d’énergie", ["PSY01", "PSY02", "PSY03", "PSY07"], 0, "Beaucoup d’énergie a besoin d’une sortie. Sans elle, elle se transforme en agitation, en impatience ou en tension.", ["Programmez du mouvement chaque jour, même 10 minutes.", "Bougez avant les moments de tension plutôt qu’après.", "Autorisez les gestes qui aident à penser (marcher, griffonner)."], "Agitation, impatience, irritabilité."], ["calme", "Calme, récupération et environnement adapté", ["SEN01", "SEN07", "SEN04", "REG07"], 0, "Si vos sens et votre système nerveux captent beaucoup, la journée coûte plus d’énergie. La récupération n’est pas un luxe : c’est une condition pour bien fonctionner.", ["Prévoyez un sas de décompression après les journées denses.", "Aménagez ce que vous pouvez (casque, lumière douce, pauses).", "Planifiez le repos avant d’être épuisé(e)."], "Irritabilité, fatigue inhabituelle, repli."], ["secemo", "Sécurité émotionnelle", ["SEN03", "EMO01", "EMO03", "SEN06", "EMO05"], 0, "Des émotions vives demandent un cadre où elles peuvent exister sans être jugées ni minimisées.", ["Identifiez une ou deux personnes avec qui vous pouvez tout dire.", "Nommez vos émotions avec précision (à l’écrit ou à voix haute).", "Gardez une marge avant de répondre à chaud."], "Débordements, pleurs, colère ou coupure émotionnelle."], ["auth", "Authenticité et être compris(e)", ["REG04", "REG12", "DEV03", "DEV05", "PRO04"], 0, "Se sentir décalé(e) ou devoir jouer un rôle coûte beaucoup d’énergie. Être vu(e) tel(le) que l’on est apaise.", ["Choisissez une personne sûre et montrez-lui un peu plus de ce que vous pensez vraiment.", "Cherchez des lieux ou des groupes où votre manière d’être est comprise.", "Repérez les situations où vous jouez un rôle et ce qu’elles vous coûtent."], "Solitude, épuisement après les contacts, impression de ne pas être connu(e)."], ["auto", "Autonomie et liberté de penser", ["COG15", "COG07", "INT01", "INT03", "ENT07"], 0, "Vos pensées sont souvent indépendantes. Un cadre trop rigide ou une autorité non justifiée peut vous bloquer.", ["Cherchez des marges de manœuvre dans vos tâches, au moins sur le « comment ».", "Discutez les règles que vous ne comprenez pas plutôt que de les subir.", "Protégez des temps où vous décidez de votre organisation."], "Frustration face au contrôle ou aux procédures imposées."], ["creer", "Créer et exprimer", ["IMA01", "IMA02", "IMA03", "IMA05", "IMA06", "SEN05"], 0, "L’imagination et la sensibilité aux images, aux mots et à la beauté demandent un canal d’expression.", ["Tenez un carnet ou un support où déposer idées et images.", "Faites un petit geste créatif par semaine (écrire, dessiner, jouer, cuisiner).", "Donnez une suite concrète à une idée par mois."], "Sentiment d’étouffer, idées qui tournent en boucle."], ["droit", "Droit à l’imperfection et reconnaissance", ["REG01", "REG02", "REG03", "REG08", "REG09", "REG14", "ENT05", "REG05"], 0, "Une forte exigence et une grande lucidité sur ses propres limites alimentent le doute. Vous avez besoin de vous autoriser le « assez bien » et d’être reconnu(e) pour ce que vous faites.", ["Visez « assez bien » sur une tâche par jour.", "Notez chaque semaine trois réussites et ce qui les a rendues possibles.", "Parlez-vous comme vous parleriez à un(e) ami(e)."], "Procrastination, autocritique, évitement par peur d’échouer."], ["just", "Justice et éthique", ["ENT04", "ENT09", "ENT10", "ENT17"], 0, "Vous êtes touché(e) par l’injustice et l’incohérence, pour vous comme pour les autres. Il faut pouvoir agir sans vous épuiser.", ["Choisissez une cause ou une action concrète plutôt que de porter tout le monde.", "Distinguez ce que vous pouvez changer de ce que vous ne pouvez pas.", "Parlez de ce qui vous indigne avant que cela ne vous ronge."], "Indignation qui épuise, sacrifice de soi."], ["espace", "Solitude et espace protégé", ["REG11", "SEN04", "REG07"], 0, "Observer, réfléchir et récupérer demandent du temps seul(e). Ce n’est ni un rejet des autres ni un manque de sociabilité.", ["Bloquez des temps seul(e) dans votre agenda.", "Dites à vos proches : « J’ai besoin de temps pour moi, ça ne vient pas de toi ».", "Aménagez un coin à vous dans votre lieu de vie ou de travail."], "Repli, irritabilité quand on est trop sollicité(e)."], ["limit", "Poser des limites", ["REG06", "EMO05", "SEN06"], 0, "Quand on ressent très fort les besoins des autres, il est difficile de dire non et de se protéger.", ["Entraînez-vous au non en trois temps : reconnaître, dire non, proposer si vous le souhaitez.", "Laissez-vous un délai avant de répondre à une demande.", "Repérez qui vous demande beaucoup et ce que cela vous coûte."], "Oui à tout, puis épuisement."], ["nouv", "Nouveauté et variété", ["COG16", "SEN10", "SEN08", "COG20", "INT02"], 0, "Votre curiosité et vos nombreux intérêts demandent de la nouveauté. La routine pure peut vous éteindre.", ["Variez au moins un élément de votre semaine (lieu, trajet, activité).", "Gardez une liste d’envies et testez-en une par mois.", "Gardez des routines minimales pour les bases (sommeil, repas) afin de libérer de la place pour la nouveauté."], "Lassitude, sensation de tourner en rond."], ["sommeil", "Sommeil et récupération nocturne", ["COM06"], 0, "Un esprit actif ou une grande sensibilité peuvent perturber le sommeil, et le manque de sommeil amplifie toutes les intensités.", ["Gardez des horaires réguliers.", "Prévoyez un rituel d’endormissement sans écran (respiration, lecture).", "Notez vos pensées avant de dormir pour les poser."], "Insomnies, esprit qui ne s’arrête pas."], ["cadre", "Cadre et clarté", [], -1, "Votre façon de penser est plutôt séquentielle : un cadre clair, des étapes et des consignes précises vous rassurent et vous rendent efficace.", ["Demandez le but, les contraintes et les étapes.", "Découpez vos projets en étapes écrites.", "Demandez à être prévenu(e) à l’avance des changements."], "Inconfort face à l’incertitude."], ["liberte", "Liberté de raisonner", [], 1, "Votre façon de penser est plutôt intuitive et globale : vous arrivez à la réponse avant les étapes. Vous avez besoin qu’on vous laisse le temps de chercher et d’expliquer.", ["Notez vos idées au fil de l’eau (notes vocales, carte mentale).", "Reconstruisez le chemin de votre raisonnement quand quelqu’un en a besoin.", "Cherchez des interlocuteurs qui acceptent les raccourcis."], "Fatigue à devoir tout justifier."]];
+function recapProfile(m,pv){
+  var C=CARAC.map(function(c){return {k:c[0],t:c[1],d:c[2],ids:c[3],v:m(c[3])}});
+  var N=[];
+  NEEDS.forEach(function(n){
+    var v=null;
+    if(n[3]){if(pv!=null&&((n[3]<0&&pv<=-0.35)||(n[3]>0&&pv>=0.35)))v=2}
+    else v=m(n[2]);
+    if(v!=null&&v>=1.5)N.push({k:n[0],t:n[1],ids:n[2],v:v,why:n[4],how:n[5],alert:n[6]});
+  });
+  N.sort(function(a,b){return b.v-a.v});
+  var on=C.filter(function(c){return c.v!=null&&c.v>=1.5}).length;
+  return {carac:C,needs:N,on:on,tot:C.length,rated:C.filter(function(c){return c.v!=null}).length};
+}
+function recapWord(v){return v==null?"non évalué":(v>=2.2?"très présent":(v>=1.5?"présent":"peu présent"))}
+function recapSentence(r){
+  if(r.rated<6)return "Pas assez de réponses pour dresser un portrait fiable.";
+  var s=r.on+" caractéristique"+(r.on>1?"s":"")+" sur "+r.tot+" ressortent nettement dans les réponses. ";
+  if(r.on>=9)s+="C’est beaucoup : ce portrait est cohérent avec un fonctionnement de type haut potentiel.";
+  else if(r.on>=5)s+="Cela évoque plusieurs traits décrits chez les adultes à haut potentiel, sans qu’on puisse conclure.";
+  else s+="Peu de traits ressortent : ces réponses ne suffisent pas à évoquer ce fonctionnement, ce qui n’enlève rien à ce que vous vivez.";
+  return s;
+}
+function recapCaracHtml(r,esc){
+  var on=r.carac.filter(function(c){return c.v!=null&&c.v>=1.5}).sort(function(a,b){return b.v-a.v});
+  var off=r.carac.filter(function(c){return !(c.v!=null&&c.v>=1.5)});
+  var card=function(c,hi){return '<div class="rc'+(hi?' on':'')+'"><span class="lv">'+recapWord(c.v)+(c.v!=null?' · '+c.v.toFixed(1).replace(".",",")+' / 3':'')+'</span><h4>'+c.t+'</h4><p>'+c.d+'</p><div class="tr"><i style="width:'+Math.max(0,Math.min(100,(c.v||0)/3*100))+'%"></i></div></div>'};
+  var h='<div class="rc-grid">'+(on.length?on.map(function(c){return card(c,1)}).join(""):'<p>Aucune caractéristique ne dépasse nettement le repère de 1,5.</p>')+'</div>';
+  if(off.length)h+='<details class="rc-more"><summary>Moins marquées dans les réponses ('+off.length+')</summary><div class="rc-grid">'+off.map(function(c){return card(c,0)}).join("")+'</div></details>';
+  return h;
+}
+function recapNeedsHtml(r,max){
+  var N=max?r.needs.slice(0,max):r.needs;
+  if(!N.length)return '<p>Aucun besoin ne ressort nettement. Avec davantage de réponses, ce récap sera plus précis.</p>';
+  return '<div class="nd-list">'+N.map(function(n,i){return '<details class="nd"'+(i<2?' open':'')+'><summary>'+n.t+' <span class="lv">'+recapWord(n.v)+'</span></summary><p>'+n.why+'</p><ul class="tips">'+n.how.map(function(z){return '<li>'+z+'</li>'}).join("")+'</ul><p class="keep"><b>Si ce besoin n’est pas comblé :</b> '+n.alert+'</p></details>'}).join("")+'</div>';
+}
+function recapText(r){
+  var on=r.carac.filter(function(c){return c.v!=null&&c.v>=1.5}).sort(function(a,b){return b.v-a.v});
+  var L=["Caractéristiques de fonctionnement ressortant (score moyen ≥ 1,5 sur 3) : "+(on.length?on.map(function(c){return c.t.toLowerCase()+" ("+c.v.toFixed(1).replace(".",",")+")"}).join(" ; "):"aucune")+".",
+         "Besoins fondamentaux probables : "+(r.needs.length?r.needs.map(function(n){return n.t.toLowerCase()}).join(" ; "):"non déterminés")+"."];
+  return L;
+}
+
+var SRC=["Auto-récit","Proche","Observation","Dossier"];
+var TEMP=["Non documenté","Actuel","Enfance","Enfance + actuel"];
+var CTXS=["1 contexte","2 contextes","3+ contextes"];
+var QI={};Q.forEach(function(q){QI[q[0]]=q});
+var KEY="reperage-douance-v1";
+
+/* ---------- État ---------- */
+function today(){return new Date().toISOString().slice(0,10)}
+function fresh(){return {pt:{nom:"",date:today(),ther:"",motif:""},a:{},psy:{},cr:{text:"",manual:false},ex:false}}
+var S=fresh();
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.a)S=Object.assign(fresh(),p)}}catch(e){}
+var saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},250)}
+var UI={tab:"entretien",sec:"Contexte"};
+
+/* ---------- Utilitaires ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function avg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
+function f1(n){return n==null?"–":n.toFixed(1).replace(".",",")}
+function pct(n){return Math.round(n*100)}
+function $(id){return document.getElementById(id)}
+function scorable(id){return !NOTES_ONLY[id]&&!POLE_IDS[id]}
+function isNum(a){return a&&typeof a.s==="number"}
+function fdate(d){if(!d)return"[à compléter]";var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d);return m?m[3]+"/"+m[2]+"/"+m[1]:d}
+function short(t,n){n=n||105;return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,"")+"…":t}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on")},1800)}
+function lvl(m){
+  if(m==null)return {k:"nd",t:"Non documenté"};
+  if(m>=2.2)return {k:"hi",t:"Signal fort, à corroborer"};
+  if(m>=1.5)return {k:"mid",t:"Signal modéré"};
+  return {k:"lo",t:"Signal faible ou non spécifique"};
+}
+
+/* ---------- Calcul ---------- */
+function compute(){
+  var R={dom:{},nScored:0,nTotal:0,nonSelf:0,dev:0};
+  DOMS.forEach(function(d){R.dom[d.k]={items:[],n:0,total:0,sum:0,imp:[],multi:0,mean:null,impMean:null}});
+  Q.forEach(function(q){
+    if(!scorable(q[0]))return;
+    var D=R.dom[q[1]];D.total++;R.nTotal++;
+    var a=S.a[q[0]];
+    if(isNum(a)){
+      D.n++;D.sum+=a.s;D.items.push({q:q,a:a});R.nScored++;
+      if(typeof a.imp==="number")D.imp.push(a.imp);
+      if(a.ctx==="2 contextes"||a.ctx==="3+ contextes")D.multi++;
+      if(a.src&&a.src!=="Auto-récit")R.nonSelf++;
+      if(a.temp==="Enfance + actuel")R.dev++;
+    }
+  });
+  DOMS.forEach(function(d){var D=R.dom[d.k];D.mean=D.n?D.sum/D.n:null;D.impMean=avg(D.imp)});
+  R.comp=R.nTotal?R.nScored/R.nTotal:0;
+  R.pNon=R.nScored?R.nonSelf/R.nScored:0;
+  R.pDev=R.nScored?R.dev/R.nScored:0;
+  var hiN=0,hiX=0;Q.forEach(function(q){var a=S.a[q[0]];if(scorable(q[0])&&isNum(a)&&a.s>=2){hiN++;if((a.note||"").trim())hiX++}});R.exN=hiN;R.exOK=hiX;R.exCov=hiN?hiX/hiN:1;
+  R.etay=R.comp<0.7?"Insuffisant":((R.pNon<0.35||R.pDev<0.25)?"Prudent":((R.comp>=0.85&&R.pNon>=0.5&&R.pDev>=0.5)?"Bon":"Intermédiaire"));
+  var m=function(k){return R.dom[k].mean};
+  R.cog=avg([m("Cognition"),m("Développement")].filter(function(x){return x!=null}));
+  var hsv=[];["Sensoriel","Émotionnel"].forEach(function(k){R.dom[k].items.forEach(function(it){hsv.push(it.a.s)})});R.hs=avg(hsv);
+  var hb={};Q.forEach(function(q){if(q[6]){var a=S.a[q[0]];if(isNum(a))(hb[q[6]]=hb[q[6]]||[]).push(a.s)}});
+  R.hyp={};R.hypN={};Object.keys(HYP).forEach(function(t){R.hyp[t]=hb[t]?avg(hb[t]):null;R.hypN[t]=hb[t]?hb[t].length:0});
+  R.lam=avg([m("Cognition"),m("Style")].filter(function(x){return x!=null}));
+  R.cpx=avg([R.hs,m("Style"),m("Régulation")].filter(function(x){return x!=null}));
+  var pv=[];Object.keys(POLE_IDS).forEach(function(id){var a=S.a[id];if(a&&typeof a.pole==="number")pv.push(a.pole)});
+  R.poleN=pv.length;R.pole=avg(pv);
+  R.psy={};R.psyMax=null;
+  // alertes
+  var sa=S.a.SEC01,sb=S.a.SEC02;R.safety=!!((sa&&typeof sa.s==="number"&&sa.s>=1)||(sb&&typeof sb.s==="number"&&sb.s>=1));
+  R.confound=[];
+  ["CTX04","COM01","COM02","COM04"].forEach(function(id){var a=S.a[id];if(a&&typeof a.s==="number"&&a.s>=2)R.confound.push(id)});
+  return R;
+}
+function evid(R,doms,filter){
+  var list=[];
+  doms.forEach(function(d){R.dom[d].items.forEach(function(it){if(it.a.s>=2&&(!filter||filter(it)))list.push(it)})});
+  list.sort(function(x,y){return y.a.s-x.a.s});
+  var corr=list.filter(function(it){return it.a.src&&it.a.src!=="Auto-récit"}).length;
+  return {list:list,corr:corr};
+}
+function kindOf(l){return l.k}
+
+/* ---------- Hypothèses ---------- */
+function hypotheses(R){
+  var H=[];var D=R.dom;var insuf=R.etay==="Insuffisant";
+  var pre=insuf?"Recueil insuffisant (moins de 70 % des items cotés) : lecture provisoire. ":"";
+  var psyTxt=R.psyMax!=null;
+
+  // HPI
+  (function(){
+    var h={id:"hpi",title:"Hautes capacités (HPI)",short:"une hypothèse de hautes capacités",ev:evid(R,["Cognition","Développement"])};
+    var l=lvl(R.cog);
+    if(psyTxt&&R.psyMax>=130){
+      h.kind="psy";h.status="Objectivé par le bilan renseigné";
+      h.sum="Un résultat psychométrique d’au moins 130 est saisi ("+R.psyMax+"). Le seuil de 130 est une convention, pas une frontière biologique. L’interprétation relève du professionnel qui a fait passer le test, avec l’hétérogénéité des indices et les conditions de passation.";
+      h.orient="Restitution du bilan par le professionnel qualifié. Le recueil d’entretien sert alors à documenter le retentissement.";
+    }else if(psyTxt){
+      h.kind="warn";h.status="Bilan renseigné sous 130";
+      h.sum="Le bilan saisi donne "+R.psyMax+", sous le seuil conventionnel. Interpréter avec l’intervalle de confiance, l’hétérogénéité des indices et les conditions de passation (fatigue, anxiété, trouble attentionnel) avant toute conclusion.";
+      h.orient="Discuter avec le professionnel qui a conduit le bilan.";
+    }else if(R.cog==null){
+      h.kind="nd";h.status="Non documenté";h.sum="Les domaines Cognition et Développement ne sont pas renseignés.";h.orient="Reprendre les items cognitifs et développementaux.";
+    }else if(R.cog>=1.5){
+      var exC=h.ev.list.length?h.ev.list.filter(function(it){return (it.a.note||"").trim()}).length/h.ev.list.length:0;
+      h.exMissing=(R.cog>=2.2&&exC<0.3);
+      h.kind=l.k;h.status=(R.cog>=2.2&&exC>=0.3?"Fonctionnement compatible HPI, exploration non officielle":"Compatible, à confirmer par bilan");
+      h.sum=pre+"Les indices cognitifs et développementaux rapportés (score de repérage "+f1(R.cog)+"/3) sont compatibles avec des hautes capacités. Ce score n’est pas une estimation de QI. Les indices listés ci-dessous ne sont pas spécifiques : curiosité, ennui, sentiment de décalage ou vocabulaire riche existent sans HPI.";
+      h.orient="Un bilan psychométrique et clinique (psychologue ou neuropsychologue) peut être discuté avec la personne.";
+      if(D["Développement"].mean!=null&&D["Développement"].mean<1.5)h.sum+=" Peu d’éléments développementaux : chercher des sources tierces (carnets, bulletins, proches).";
+    }else{
+      h.kind="lo";h.status="Non retenu sur ce recueil";
+      h.sum=pre+"Score de repérage "+f1(R.cog)+"/3. Ce recueil ne met pas en évidence d’indication claire. Cela n’exclut pas des hautes capacités : hétérogénéité, camouflage, trouble attentionnel ou anxiété peuvent modifier la présentation.";
+      h.orient="Pas d’orientation psychométrique sur cet entretien seul, à reprendre si la demande reste importante.";
+    }
+    if(h.exMissing)h.sum+=" Peu d’exemples concrets notés : illustrez les items cotés 2 ou 3 avant de formuler « fonctionnement compatible HPI ».";
+    h.compat=(h.kind==="hi"||h.kind==="mid"||h.kind==="psy");
+    h.orientLabel=(!psyTxt&&R.cog!=null&&R.cog>=1.5)?"un bilan psychométrique":null;
+    h.lim="Aucune conclusion HPI par entretien seul. Fatigue, stress, traitement, dépression, anxiété, trauma, troubles du sommeil, DYS, TDAH et TSA modifient performance et présentation.";
+    H.push(h);
+  })();
+
+  // THPI
+  (function(){
+    var h={id:"thpi",title:"Très haut potentiel (THPI / TTHPI)",short:"",ev:{list:[],corr:0}};
+    if(psyTxt&&R.psyMax>=145){
+      h.kind="psy";h.status="Score très élevé saisi, conditionnel";
+      h.sum="Un résultat de "+R.psyMax+" est saisi. L’étiquette THPI reste conditionnelle : pas de seuil universel (les repères de formation évoquent 145 puis 160), erreur de mesure et effets plafond."+(R.psyMax>=160?" Au-delà de 160, l’effet plafond rend le score peu interprétable.":"")+" À interpréter par le professionnel selon l’instrument et l’hétérogénéité.";
+      h.orient="Interprétation spécialisée des très hauts scores et des indices.";
+    }else{
+      h.kind="nd";h.status="Non estimable par questionnaire";
+      h.sum="Un entretien ou un questionnaire ne permet pas d’estimer un très haut niveau. Seul un résultat psychométrique officiel peut être interprété, avec ses limites. Intensité, originalité ou pensée dans tous les sens ne prouvent pas un THPI.";
+      h.orient="Un très haut niveau ne peut être estimé que par un bilan officiel réalisé par un professionnel qualifié : orienter si la demande le justifie.";
+    }
+    h.compat=false;h.orientLabel=null;
+    h.lim="Pas de seuil universel ni de consensus unique. Prendre en compte l’erreur de mesure et les effets plafond.";
+    H.push(h);
+  })();
+
+  // Haute sensibilité
+  (function(){
+    var h={id:"hs",title:"Haute sensibilité (hypersensibilité)",short:"une haute sensibilité",ev:evid(R,["Sensoriel","Émotionnel"])};
+    var m=R.hs;
+    if(m==null){h.kind="nd";h.status="Non documentée";h.sum="Le domaine sensoriel et émotionnel n’est pas renseigné.";h.orient="Reprendre les items sensoriels.";}
+    else if(m>=1.8){h.kind="hi";h.status="Compatible, à vérifier";h.sum=pre+"Sensibilité sensorielle et émotionnelle élevée (score "+f1(m)+"/3), compatible avec une haute sensibilité. C’est un trait dimensionnel, non pathologique en soi.";h.orient="Vérifier avec un outil validé (HSPS) et un entretien structuré. Psychoéducation et aménagements possibles.";}
+    else if(m>=1.5){h.kind="mid";h.status="À explorer";h.sum=pre+"Signal modéré (score "+f1(m)+"/3). Mérite d’être exploré avec un outil dédié avant toute conclusion.";h.orient="HSPS et reprise des exemples concrets.";}
+    else{h.kind="lo";h.status="Non établie par ce recueil";h.sum=pre+"Score "+f1(m)+"/3 : haute sensibilité non établie par ce recueil.";h.orient="Pas d’orientation spécifique.";}
+    h.compat=(h.kind==="hi"||h.kind==="mid");h.orientLabel=(m!=null&&m>=1.5)?"une évaluation de la haute sensibilité":null;
+    var diff=[];
+    if(D["TSA"].mean!=null&&D["TSA"].mean>=1.5)diff.push("TSA (particularités sensorielles fréquentes dans le TSA)");
+    if(S.a.COM02&&S.a.COM02.s>=2)diff.push("trauma ou stress chronique (sensibilité actuelle possiblement majorée)");
+    if(D["Comorbidités"].mean!=null&&D["Comorbidités"].mean>=1.5)diff.push("anxiété ou dépression");
+    h.lim="À distinguer de l’anxiété, du trauma, de la dépression et du TSA. Distinguer trait stable et épisode."+(diff.length?" Différentiel à examiner ici : "+diff.join(", ")+".":"");
+    H.push(h);
+  })();
+
+  H.push(lcHyp(R,pre));
+
+  // TDAH
+  (function(){
+    var h={id:"tdah",title:"TDAH (dépistage d’orientation)",short:"un possible TDAH",ev:evid(R,["TDAH"])};
+    var m=D["TDAH"].mean,l=lvl(m);
+    var a1=S.a.TDA01,a2=S.a.TDA02;
+    var devOK=a1&&typeof a1.s==="number"&&a1.s>=2;
+    var multiOK=(a2&&typeof a2.s==="number"&&a2.s>=2)||D["TDAH"].items.some(function(it){return it.a.ctx==="2 contextes"||it.a.ctx==="3+ contextes"});
+    if(m==null){h.kind="nd";h.status="Non documenté";h.sum="Mini-écran TDAH non renseigné.";h.orient="Reprendre TDA01 à TDA05 si la question se pose.";}
+    else if(m>=1.5){
+      h.kind=l.k;h.status="Exploration à envisager";
+      h.sum=pre+"Score "+f1(m)+"/3. Éléments justifiant une exploration TDAH structurée."+(devOK?"":" Critère développemental (avant 12 ans) non établi : à documenter avec une source tierce.")+(multiOK?"":" Transversalité (au moins deux contextes) non établie.")+" Le haut potentiel peut compenser ou masquer certaines difficultés.";
+      h.orient="Professionnel spécialisé (psychiatre ou neuropsychologue) pour évaluation structurée.";
+    }else{h.kind="lo";h.status="Pas d’orientation claire";h.sum=pre+"Score "+f1(m)+"/3. Pas d’orientation TDAH claire sur ce recueil.";h.orient="Pas d’orientation spécifique.";}
+    h.compat=(h.kind==="hi"||h.kind==="mid");h.orientLabel=(m!=null&&m>=1.5)?"une exploration TDAH":null;
+    h.lim="Différencier intérêt, anxiété, surcharge sensorielle, trouble de l’humeur, trauma, sommeil et substances. Dépistage non diagnostique.";
+    H.push(h);
+  })();
+
+  // TSA
+  (function(){
+    var h={id:"tsa",title:"TSA (dépistage d’orientation)",short:"un possible TSA",ev:evid(R,["TSA"])};
+    var m=D["TSA"].mean,l=lvl(m);
+    var a1=S.a.TSA01;var devOK=a1&&typeof a1.s==="number"&&a1.s>=2;
+    if(m==null){h.kind="nd";h.status="Non documenté";h.sum="Mini-écran TSA non renseigné.";h.orient="Reprendre TSA01 à TSA05 si la question se pose.";}
+    else if(m>=1.5){
+      h.kind=l.k;h.status="Exploration à envisager";
+      h.sum=pre+"Score "+f1(m)+"/3. Éléments justifiant une exploration TSA structurée (communication sociale, intérêts, répétitions, sensoriel, camouflage)."+(devOK?"":" Signes précoces non établis : à documenter.")+" Un langage riche ou un haut QI n’excluent pas un TSA.";
+      h.orient="Centre de ressources autisme ou équipe TSA pour évaluation, si l’ensemble est cohérent.";
+    }else{
+      h.kind="lo";h.status="Pas d’orientation claire";
+      h.sum=pre+"Score "+f1(m)+"/3. Pas d’orientation TSA claire sur ce recueil."+((S.a.TSA05&&S.a.TSA05.s>=2)?" Un coût du camouflage est toutefois rapporté (TSA05) : à garder en tête.":"");
+      h.orient="Pas d’orientation spécifique.";
+    }
+    h.compat=(h.kind==="hi"||h.kind==="mid");h.orientLabel=(m!=null&&m>=1.5)?"une exploration TSA":null;
+    h.lim="Ne pas conclure à partir d’un seul trait. Le camouflage existe aussi dans le TDAH et les trajectoires traumatiques.";
+    H.push(h);
+  })();
+
+  // Différentiel
+  (function(){
+    var h={id:"dif",title:"Différentiel : humeur, trauma, DYS, santé",short:"",ev:evid(R,["Comorbidités"])};
+    var m=D["Comorbidités"].mean,l=lvl(m);
+    if(m==null){h.kind="nd";h.status="Non documenté";h.sum="Comorbidités non renseignées.";h.orient="Reprendre COM01 à COM04.";}
+    else if(m>=1.5||h.ev.list.length){
+      h.kind="warn";h.status="À explorer avant toute interprétation";
+      h.sum="Des éléments (humeur, trauma, DYS, santé somatique) peuvent majorer l’intensité, la sensibilité ou modifier la performance. Ne pas attribuer automatiquement l’intensité au HPI.";
+      h.orient="Psychiatre ou psychologue clinicien selon le tableau ; orthophonie ou neuropsychologie si histoire DYS.";
+    }else{h.kind="lo";h.status="Pas de signal majeur";h.sum="Pas de signal différentiel majeur dans les réponses renseignées.";h.orient="Pas d’orientation spécifique.";}
+    h.compat=false;h.orientLabel=(h.kind==="warn")?"une évaluation différentielle (humeur, trauma, DYS, santé)":null;
+    h.lim="Distinguer trait stable et épisode clinique.";
+    H.push(h);
+  })();
+
+  // Neurotypique
+  (function(){
+    var h={id:"nt",title:"Absence de signal saillant (« neurotypique »)",short:"",ev:{list:[],corr:0}};
+    var tdah=D["TDAH"].mean,tsa=D["TSA"].mean,com=D["Comorbidités"].mean;
+    var known=[R.cog,R.hs,tdah,tsa,com].every(function(x){return x!=null});
+    if(R.comp<0.7||!known){h.kind="nd";h.status="Non estimable";h.sum="Recueil incomplet : impossible de dire si aucun signal n’est présent.";}
+    else if(R.cog<1.5&&R.hs<1.5&&tdah<1.5&&tsa<1.5&&com<1.5){h.kind="lo";h.status="Aucun signal saillant sur ce recueil";h.sum="Aucun des indices cognitif, de sensibilité, TDAH, TSA ou différentiel n’atteint 1,5/3. Cela décrit l’entretien, pas la personne.";}
+    else{h.kind="nd";h.status="Sans objet";h.sum="Des signaux sont présents (voir les autres hypothèses).";}
+    h.orient="« Neurotypique » n’est pas une catégorie diagnostique. L’absence de signal n’exclut rien : camouflage, données rétrospectives et recueil auto-rapporté limitent la lecture.";
+    h.compat=false;h.orientLabel=null;
+    h.lim="Une cotation à 0 ou « non documenté » ne se transforme pas en conclusion négative.";
+    H.push(h);
+  })();
+  return H;
+}
+
+
+function lcHyp(R,pre){
+  var h={id:"lc",title:"Profil laminaire ou complexe (descriptif)",short:"",ev:{list:[],corr:0}};
+  var diff=(R.lam!=null&&R.cpx!=null)?R.lam-R.cpx:null;
+  h.lamIdx=R.lam;h.cpxIdx=R.cpx;h.pole=R.pole;h.poleN=R.poleN;
+  var tend=null,basis="";
+  if(R.poleN>=3){
+    basis="position sur "+R.poleN+" items de style (curseur à "+f1(R.pole)+" sur une échelle de −1 à +1)";
+    tend=R.pole<=-0.35?"lam":(R.pole>=0.35?"cpx":"mix");
+  }else if(diff!=null&&diff>=0.5){tend="lam";basis="indices du recueil, moins de 3 items de style placés"}
+  else if(diff!=null&&diff<=-0.5){tend="cpx";basis="indices du recueil, moins de 3 items de style placés"}
+  else if(diff!=null)tend="mix";
+  var disc=(R.poleN>=3&&diff!=null&&((tend==="lam"&&diff<=-0.5)||(tend==="cpx"&&diff>=0.5)));
+  var warnTxt=disc?" Les indices du recueil pointent dans l’autre sens (écart de "+f1(Math.abs(diff))+" point) : explorer une suradaptation ou un effet « caméléon » avant de conclure.":"";
+  if(tend==null){h.kind="nd";h.status="Données insuffisantes";h.sum="Pas assez d’items de style placés ni de domaines cotés pour décrire une tendance.";h.orient="Placer les items de style (PRO01 à PRO03, PRO06 à PRO09) et compléter la cognition et la sensibilité."}
+  else if(tend==="lam"){h.kind="mid";h.status="Tendance laminaire";h.sum=pre+"Tendance analytique, séquentielle et structurée dans cet entretien, compatible avec un profil laminaire descriptif (base : "+basis+"). Décrire comme une tendance, pas comme une identité."+warnTxt;h.orient="Axes de fonctionnement, description qualitative seulement."}
+  else if(tend==="cpx"){h.kind="mid";h.status="Tendance complexe";h.sum=pre+"Tendance intuitive, analogique et intensément colorée par l’affect dans cet entretien, compatible avec un profil complexe descriptif (base : "+basis+"). Ce profil peut recouvrir HPI, haute sensibilité, TSA, TDAH, anxiété ou trauma."+warnTxt;h.orient="Description qualitative avec analyse différentielle et soutien à la régulation."}
+  else{h.kind="lo";h.status="Mixte ou non concluant";h.sum=pre+"Pas de pôle dominant dans les items de style. Le curseur dépend probablement du contexte : explorer les situations où il bouge."+warnTxt;h.orient="Explorer les situations où le curseur bouge."}
+  h.compat=(tend==="lam"||tend==="cpx");h.orientLabel=null;
+  h.short=tend==="lam"?"une tendance laminaire descriptive":(tend==="cpx"?"une tendance complexe descriptive":"");
+  h.lim="Profils descriptifs issus de la littérature de pratique, ni diagnostics ni catégories nosographiques consensuelles. Ne se déduisent ni d’un seul score ni d’une introversion. La distinction est plus délicate quand le caméléon est fort (méconnaissance de soi).";
+  return h;
+}
+function poleCard(q,a,head){
+  var id=q[0],vals=[-1,-0.5,0,0.5,1];
+  var b=vals.map(function(v,i){return '<button type="button" data-pole="'+v+'" aria-pressed="'+(a.pole===v)+'" aria-label="Position '+(i+1)+' sur 5">'+(i+1)+'</button>'}).join("");
+  var pv=(typeof a.pole==="number"&&vals.indexOf(a.pole)<0)?'<p class="corr">Valeur du questionnaire patient : '+a.pole.toFixed(2).replace(".",",")+'</p>':'';
+  return '<article class="item" data-id="'+id+'">'+head+'<div class="pends"><span>'+esc(q[7])+'</span><span>'+esc(q[8])+'</span></div><div class="poles">'+b+'</div>'+pv+'<div class="fld" style="margin-top:10px"><label for="f-'+id+'-note">Exemples concrets, mots exacts</label><textarea id="f-'+id+'-note" data-f="note">'+esc(a.note||"")+'</textarea></div></article>';
+}
+function refreshEx(card){var id=card.getAttribute("data-id"),a=S.a[id]||{},w=card.querySelector(".exwarn");if(!w)return;w.hidden=!(typeof a.s==="number"&&a.s>=2&&!(a.note||"").trim())}
+function doImport(){
+  var ta=$("impCode");
+  try{
+    var d=dec(ta.value);if(!d||d.v!==1)throw new Error("v");
+    var n=0;
+    Object.keys(d.a||{}).forEach(function(id){
+      if(!QI[id]||!scorable(id))return;var r=d.a[id];if(!r||typeof r[0]!=="number")return;
+      S.a[id]={s:r[0],src:"Auto-récit",temp:r[1]?"Enfance + actuel":"Actuel",ctx:r[2]?"2 contextes":"1 contexte",imp:r[3]?2:0,note:(d.n&&d.n[id])||""};n++;
+    });
+    Object.keys(d.p||{}).forEach(function(id){if(POLE_IDS[id]&&typeof d.p[id]==="number")S.a[id]=Object.assign(S.a[id]||{},{pole:d.p[id]})});
+    Object.keys(d.n||{}).forEach(function(id){if(QI[id]&&(NOTES_ONLY[id]||POLE_IDS[id]))S.a[id]=Object.assign(S.a[id]||{},{note:d.n[id]})});
+    if(d.i){if(d.i.nom&&!S.pt.nom)S.pt.nom=d.i.nom;if(d.i.motif&&!S.pt.motif)S.pt.motif=d.i.motif}
+    S.pq={date:d.t||today(),n:n};S.cr.manual=false;
+    if(d.q&&typeof d.q==='object')S.suivi={date:d.t||today(),w:d.q.w||[],wt:d.q.wt||'',d:d.q.d||{},j:d.q.j||[]};
+    save();render();toast(n+" réponses importées");
+  }catch(e){toast("Code patient invalide")}
+}
+
+function suiviAvg(k){var v=[];var d=(S.suivi&&S.suivi.d)||{};Object.keys(d).forEach(function(x){if(typeof d[x][k]==="number")v.push(d[x][k])});return v.length?avg(v):null}
+function suiviCardT(){
+  var s=S.suivi;if(!s)return "";
+  var days=Object.keys(s.d||{}).sort();
+  var rows=days.map(function(x){var e=s.d[x];return '<tr><td>'+esc(fdate(x))+'</td><td>'+(e[0]==null?"–":e[0])+'</td><td>'+(e[1]==null?"–":e[1])+'</td><td>'+(e[2]==null?"–":e[2])+'</td><td>'+esc(e[3]||"")+'</td></tr>'}).join("");
+  var j=(s.j||[]).map(function(e){return '<div class="rc"><small>'+esc(fdate(e[0]))+'</small><p><b>Situation :</b> '+esc(e[1])+'</p>'+(e[2]?'<p><b>Ressenti ou action :</b> '+esc(e[2])+'</p>':'')+(e[3]?'<p><b>Aide ou autrement :</b> '+esc(e[3])+'</p>':'')+'</div>'}).join("");
+  return '<section class="card"><h2>Suivi au quotidien du patient</h2><p class="lead">Transmis avec le code le '+esc(fdate(s.date))+'. Auto-saisie du patient : énergie, charge et humeur sur 10, actions et situations vécues. Les situations sont des exemples concrets à reprendre en entretien.</p>'
+   +'<p><b>Actions de la semaine faites :</b> '+((s.w||[]).length?esc(s.w.join(" ; ")):"aucune")+'</p>'+(s.wt?'<p><b>Engagement personnel :</b> '+esc(s.wt)+'</p>':'')
+   +(rows?'<p class="lead" style="margin-top:10px">Moyennes : énergie '+(suiviAvg(0)==null?"–":f1(suiviAvg(0)))+', charge '+(suiviAvg(1)==null?"–":f1(suiviAvg(1)))+', humeur '+(suiviAvg(2)==null?"–":f1(suiviAvg(2)))+'.</p><div style="overflow-x:auto"><table class="suivi"><thead><tr><th>Jour</th><th>Énergie</th><th>Charge</th><th>Humeur</th><th>Note</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="lead">Pas de suivi quotidien saisi.</p>')
+   +(j?'<h3 style="margin-top:14px">Carnet de situations</h3><div class="rc-grid">'+j+'</div>':'')+'</section>';
+}
+function exoCard(){
+  var F=[["ex_s0","Stress au début (0-10)",10],["ex_s1","Stress à la fin (0-10)",10],["ex_d1","Chiffres, même ordre (max restitué)",12],["ex_d2","Chiffres, ordre inverse (max)",12],["ex_d3","Chiffres, croissant (max)",12],["ex_ph","Rappel de la phrase (/10)",10]];
+  var inp=F.map(function(f){return '<div class="fld"><label for="psy-'+f[0]+'">'+f[1]+'</label><input id="psy-'+f[0]+'" data-psy="'+f[0]+'" type="number" min="0" max="'+f[2]+'" inputmode="numeric" value="'+esc(S.psy[f[0]]||"")+'"></div>'}).join("");
+  return '<section class="card"><h2>Exercices de l’entretien (non standardisés)</h2><p class="lead">Épreuves de la formation inspirées du test de Rocamora, non reconnu comme officiel en France. Elles ne sont pas étalonnées et n’estiment pas un QI. Fatigue, stress et conditions de passation les modifient.</p><div class="psygrid">'+inp+'</div><div class="grid2"><div class="fld span-all"><label for="psy-ex_strat">Stratégie de mémorisation décrite</label><textarea id="psy-ex_strat" data-psy="ex_strat">'+esc(S.psy.ex_strat||"")+'</textarea></div><div class="fld span-all"><label for="psy-ex_syn">Synonymes (lumière, valeurs, avion, pléthore, oxymore) : notes</label><textarea id="psy-ex_syn" data-psy="ex_syn">'+esc(S.psy.ex_syn||"")+'</textarea></div></div><p class="lead" style="margin-top:10px">Repères de formation : environ 7 éléments restitués facilement ; au-delà de 10, à interpréter avec une grande prudence. Un stress qui monte pendant l’entretien se note, mais ne constitue pas un critère. L’histoire de la cheminée se note dans l’item PRO09 (section Style).</p></section>';
+}
+/* ---------- Psychométrie : lecture ---------- */
+function psyRead(R){
+  var P=R.psy,names={fsiq:"QI total",gai:"GAI",icv:"ICV",ivs:"IVS",irf:"IRF",imt:"IMT",ivt:"IVT"};
+  var keys=Object.keys(P);
+  if(!keys.length)return "Aucun résultat saisi. Seuls les résultats d’un bilan officiel doivent être saisis, sans reproduire les items.";
+  var out=[];
+  var idx=["icv","ivs","irf","imt","ivt"].filter(function(k){return P[k]!=null});
+  if(idx.length>=2){
+    var mx=idx[0],mn=idx[0];idx.forEach(function(k){if(P[k]>P[mx])mx=k;if(P[k]<P[mn])mn=k});
+    out.push("Écart entre indices : "+(P[mx]-P[mn])+" points ("+names[mn]+" "+P[mn]+" à "+names[mx]+" "+P[mx]+"). Plus l’écart est grand, moins un score global unique est représentatif : l’hétérogénéité est à interpréter par le professionnel.");
+  }
+  if(R.psyMax!=null){
+    if(R.psyMax>=160)out.push("Résultat global de "+R.psyMax+" : effet plafond et erreur de mesure à considérer. L’étiquette THPI reste conditionnelle.");
+    else if(R.psyMax>=145)out.push("Résultat global de "+R.psyMax+" : score très élevé. L’étiquette THPI reste conditionnelle, sans seuil universel.");
+    else if(R.psyMax>=130)out.push("Résultat global de "+R.psyMax+" : au-dessus du seuil conventionnel de 130 (convention fréquente, pas une frontière biologique).");
+    else out.push("Résultat global de "+R.psyMax+" : sous le seuil conventionnel de 130. Interpréter avec l’intervalle de confiance et les conditions de passation.");
+  }
+  if(!S.psy.valid)out.push("Validité et conditions de passation non renseignées : à compléter avant interprétation.");
+  return out.join("\n");
+}
+
+/* ---------- Compte rendu ---------- */
+function buildCR(R,H){
+  var p=S.pt,L=[];
+  L.push("COMPTE RENDU RAPIDE");
+  L.push("Exploration clinique des profils de douance chez l’adulte","");
+  L.push("1. IDENTIFICATION ET DEMANDE");
+  L.push("Patient : "+(p.nom||"[à compléter]"));
+  L.push("Date de l’entretien : "+fdate(p.date));
+  L.push("Thérapeute : "+(p.ther||"[à compléter]"));
+  L.push("Motif de la demande : "+(p.motif||"[à compléter]"));
+  var ctx=[];["CTX04","COM04"].forEach(function(id){var a=S.a[id];if(a&&a.note)ctx.push(a.note)});
+  L.push("Contexte et facteurs influents : "+(ctx.length?ctx.join(" ; "):"[sommeil, stress, douleurs, traitements, santé, événement récent]"),"");
+  L.push("2. MÉTHODE ET LIMITES");
+  L.push("L’exploration repose sur un entretien semi-structuré et une grille de repérage dimensionnelle. Les résultats décrivent des indices rapportés ou observés, leur ancienneté, leur transversalité et leur retentissement. Ils ne permettent pas de conclure seuls à un HPI, THPI, TSA ou TDAH.");
+  var srcs={};Object.keys(S.a).forEach(function(id){var a=S.a[id];if(isNum(a))srcs[a.src||"Auto-récit"]=1});
+  if(S.pq)srcs["Questionnaire patient en autonomie"]=1;
+  L.push("Niveau d’étayage documentaire : "+R.etay+" (items cotés : "+R.nScored+"/"+R.nTotal+" ; sources hors auto-récit : "+pct(R.pNon)+" % ; items enfance + actuel : "+pct(R.pDev)+" %).");
+  L.push("Exemples concrets : "+R.exOK+"/"+R.exN+" items cotés 2 ou 3 sont illustrés par une situation précise.");
+  L.push("Sources utilisées : "+(Object.keys(srcs).length?Object.keys(srcs).join(", ").toLowerCase():"aucune")+".","");
+  L.push("Transparence sur la méthode : cette exploration s’inspire du test de Rocamora, utilisé dans d’autres pays mais non reconnu comme outil diagnostique officiel en France. Elle analyse un fonctionnement cognitif et émotionnel. Elle n’estime pas un QI et ne remplace pas un bilan psychométrique réalisé par un professionnel qualifié.","");
+  L.push("3. RÉSULTATS SYNTHÉTIQUES (score de repérage moyen sur 3)");
+  DOMS.forEach(function(d){
+    if(!d.bar)return;var D=R.dom[d.k];var l=lvl(D.mean);
+    L.push("- "+d.k+" : "+f1(D.mean)+" ("+D.n+"/"+D.total+" items"+(D.multi?", "+D.multi+" multi-contextes":"")+(D.impMean!=null?", retentissement moyen "+f1(D.impMean):"")+") — "+l.t);
+  });
+  L.push("");
+  L.push("");
+  L.push("Hyperstimulabilités (0 à 3) : "+Object.keys(HYP).map(function(t){return HYP[t].toLowerCase()+" "+f1(R.hyp[t])}).join(", ")+". Repère heuristique, non diagnostique.");
+  recapText(therRecap(R)).forEach(function(x){L.push(x)});
+  if(S.suivi){var sd=Object.keys(S.suivi.d||{}).length;L.push("Suivi au quotidien auto-rapporté : "+sd+" jour"+(sd>1?"s":"")+" renseigné"+(sd>1?"s":"")+(sd?" (moyennes sur 10 : énergie "+(suiviAvg(0)==null?"–":f1(suiviAvg(0)))+", charge "+(suiviAvg(1)==null?"–":f1(suiviAvg(1)))+", humeur "+(suiviAvg(2)==null?"–":f1(suiviAvg(2)))+")":"")+" ; "+(S.suivi.j||[]).length+" situation"+((S.suivi.j||[]).length>1?"s":"")+" notée"+((S.suivi.j||[]).length>1?"s":"")+" dans le carnet.");(S.suivi.j||[]).slice(-5).forEach(function(e){L.push("  - "+fdate(e[0])+" : "+e[1]+(e[2]?" → "+e[2]:"")+(e[3]?" (aide : "+e[3]+")":""))})}
+  var P2=S.psy,exo=[];
+  if(P2.ex_s0||P2.ex_s1)exo.push("stress "+(P2.ex_s0||"?")+"/10 au début, "+(P2.ex_s1||"?")+"/10 à la fin");
+  if(P2.ex_d1||P2.ex_d2||P2.ex_d3)exo.push("chiffres restitués : même ordre "+(P2.ex_d1||"?")+", inverse "+(P2.ex_d2||"?")+", croissant "+(P2.ex_d3||"?"));
+  if(P2.ex_ph)exo.push("rappel de la phrase "+P2.ex_ph+"/10");
+  if(P2.ex_strat)exo.push("stratégie de mémorisation : "+P2.ex_strat);
+  if(exo.length)L.push("Observations pendant l’entretien (exercices non standardisés, sans valeur d’estimation de QI) : "+exo.join(" ; ")+".");
+  L.push("");
+  L.push("4. FORMULATION CLINIQUE COURTE");
+  var sigDom=[];["Développement","Cognition","Sensoriel","Style","Régulation","TDAH","TSA","Comorbidités"].forEach(function(k){var m=R.dom[k].mean;if(m!=null&&m>=1.5)sigDom.push(k.toLowerCase()+" ("+f1(m)+"/3)")});
+  var comp=H.filter(function(h){return h.compat&&h.short}).map(function(h){return h.short});
+  var ori=H.filter(function(h){return h.orientLabel}).map(function(h){return h.orientLabel});
+  L.push("« L’entretien met en évidence "+(sigDom.length?"des indices rapportés dans les domaines suivants : "+sigDom.join(", "):"peu de signaux saillants dans les domaines documentés")+". Ces éléments sont compatibles avec "+(comp.length?comp.join(", "):"plusieurs hypothèses sans qu’aucune ne se détache")+", mais restent non spécifiques. Les données "+(ori.length?"justifient":"ne justifient pas")+" à ce stade "+(ori.length?ori.join(", "):"d’orientation spécifique")+". »","");
+  L.push("5. ANALYSE PAR HYPOTHÈSE");
+  H.forEach(function(h){L.push("- "+h.title+" : "+h.status+".");L.push("  Arguments : "+h.sum);if(h.ev&&h.ev.list.length){L.push("  Items à score ≥ 2 : "+h.ev.list.slice(0,6).map(function(it){return it.q[0]+" ("+it.a.s+")"}).join(", ")+(h.ev.list.length>6?" et "+(h.ev.list.length-6)+" autres":"")+" ; "+h.ev.corr+"/"+h.ev.list.length+" corroborés par une source autre que l’auto-récit.")}L.push("  Limites : "+h.lim);L.push("  Décision / orientation : "+h.orient)});
+  L.push("");
+  L.push("6. RECOMMANDATIONS ET ORIENTATION");
+  var rec=[];
+  if(R.safety)rec.push("Prioriser l’évaluation de sécurité et l’orientation clinique adaptée avant toute exploration de profil (items SEC01 et SEC02).");
+  ori.forEach(function(o){rec.push("Discuter avec la personne : "+o+".")});
+  if(R.confound.length)rec.push("Documenter les facteurs pouvant modifier le fonctionnement (items "+R.confound.join(", ")+") avant toute interprétation cognitive.");
+  if((R.hs!=null&&R.hs>=1.5)||(R.dom["Régulation"].mean!=null&&R.dom["Régulation"].mean>=1.5))rec.push("Aménagements et stratégies de régulation : récupération après stimulation, aménagements sensoriels, travail sur l’exigence et le perfectionnisme.");
+  if(R.pNon<0.35&&R.nScored>0)rec.push("Recueillir des sources tierces (proche, dossier scolaire, carnets) pour corroborer les éléments auto-rapportés.");
+  rec.push("Restitution avec des formulations prudentes : « compatible avec », « évoque », « mérite d’être exploré », « hypothèse à confirmer ».");
+  rec.forEach(function(r){L.push("- "+r)});
+  L.push("");
+  L.push("7. CONCLUSION ET LIMITES");
+  L.push("La présente synthèse est une aide à la compréhension du fonctionnement et à l’orientation. Elle ne constitue pas une certification de HPI/THPI et ne remplace pas les évaluations spécialisées nécessaires. Les profils « laminaire » et « complexe » sont employés ici comme des descriptions de style, non comme des diagnostics.");
+  return L.join("\n");
+}
+
+/* ---------- Rendu ---------- */
+function pillHtml(k,t){return '<span class="pill k-'+k+'">'+esc(t)+'</span>'}
+
+function updateChrome(){
+  var R=compute();
+  $("progtxt").textContent="Recueil "+R.nScored+"/"+R.nTotal;
+  $("progfill").style.width=pct(R.comp)+"%";
+  var ey=$("etay");ey.textContent="Étayage : "+R.etay;
+  var ab=$("alertbar");
+  if(R.safety){ab.hidden=false;ab.textContent="Alerte sécurité : reprendre immédiatement les items SEC01 et SEC02 et prioriser l’évaluation clinique et l’orientation adaptées."}
+  else ab.hidden=true;
+  $("exbadge").hidden=!S.ex;
+  // chips
+  document.querySelectorAll(".chip").forEach(function(c){
+    var k=c.getAttribute("data-sec"),D=R.dom[k];
+    var s=c.querySelector("small");if(s)s.textContent=D.n+"/"+D.total;
+    c.classList.toggle("done",D.total>0&&D.n===D.total);
+  });
+  return R;
+}
+
+function renderEntretien(){
+  var R=compute();
+  var chips=DOMS.map(function(d){var D=R.dom[d.k];return '<button class="chip'+(D.total&&D.n===D.total?" done":"")+'" data-sec="'+esc(d.k)+'" aria-current="'+(UI.sec===d.k)+'">'+esc(d.k)+'<small>'+D.n+'/'+D.total+'</small></button>'}).join("");
+  var di=DOMS.map(function(d){return d.k}).indexOf(UI.sec);
+  var meta=DOMS[di];
+  var items=Q.filter(function(q){return q[1]===UI.sec}).map(itemHtml).join("");
+  var v='';
+  v+='<section class="card"><h2>Dossier</h2><p class="lead">Ces champs alimentent le compte rendu. Préférez des initiales ou un code dossier.</p><div class="grid2">'
+   +'<div class="fld"><label for="pt-nom">Patient (initiales ou code)</label><input id="pt-nom" data-pt="nom" value="'+esc(S.pt.nom)+'" autocomplete="off"></div>'
+   +'<div class="fld"><label for="pt-date">Date de l’entretien</label><input id="pt-date" type="date" data-pt="date" value="'+esc(S.pt.date)+'"></div>'
+   +'<div class="fld"><label for="pt-ther">Thérapeute</label><input id="pt-ther" data-pt="ther" value="'+esc(S.pt.ther)+'" autocomplete="off"></div>'
+   +'<div class="fld span-all"><label for="pt-motif">Motif de la demande et objectifs</label><textarea id="pt-motif" data-pt="motif">'+esc(S.pt.motif)+'</textarea></div>'
+   +'</div></section>';
+  v+='<section class="card"><h2>Questionnaire patient</h2><p class="lead">Collez le code transmis par la personne après le questionnaire en autonomie. Les réponses sont importées comme auto-récit : à relire avec elle.</p><div class="fld" style="margin-top:10px"><label for="impCode">Code patient</label><textarea id="impCode" placeholder="DOUANCE1:…"></textarea></div><div class="row" style="margin-top:10px"><button class="btn" id="impGo">Importer</button></div>'+(S.pq?'<p class="note" style="margin-top:10px">Questionnaire patient importé ('+S.pq.n+' réponses cotées). Source : auto-récit. Relisez avec la personne et ajustez source, ancienneté et contextes.</p>':'')+'</section>';
+  v+=suiviCardT();
+  v+='<div class="note"><b>Consigne de passation.</b> <b>Un chiffre sans exemple ne vaut presque rien :</b> pour chaque item coté 2 ou 3, notez une situation concrète (quand, où, comment) avec les mots exacts de la personne. Questions ouvertes, sans suggérer la réponse. Ne jamais coter un item sans donnée : « N/D » signifie à reprendre, pas absent.</div>';
+  v+='<div class="chips" role="tablist" aria-label="Sections">'+chips+'</div>';
+  v+='<div class="card legend"><span><b>0</b> absent ou non retrouvé</span><span><b>1</b> occasionnel ou dépendant du contexte</span><span><b>2</b> fréquent et stable, avec exemples</span><span><b>3</b> intense, plusieurs contextes, ancien et/ou avec retentissement</span></div>';
+  v+='<div class="sechead"><h2>'+esc(meta.k)+'</h2><p class="lead">'+esc(meta.d)+'</p></div>';
+  v+='<div class="items">'+items+'</div>';
+  v+='<div class="pager">'+(di>0?'<button class="btn ghost" data-go="'+esc(DOMS[di-1].k)+'">← '+esc(DOMS[di-1].k)+'</button>':'<span></span>')
+    +(di<DOMS.length-1?'<button class="btn" data-go="'+esc(DOMS[di+1].k)+'">'+esc(DOMS[di+1].k)+' →</button>':'<button class="btn" data-tab-go="resultats">Voir les résultats</button>')+'</div>';
+  $("view").innerHTML=v;
+}
+
+function itemHtml(q){
+  var id=q[0],a=S.a[id]||{};
+  var head='<div class="qhead"><span class="qid">'+id+'</span><h3>'+esc(q[2])+'</h3></div><p class="explore">'+esc(q[3])+'</p>';
+  if(POLE_IDS[id])return poleCard(q,a,head);
+  if(NOTES_ONLY[id]){
+    return '<article class="item" data-id="'+id+'">'+head+'<div class="fld"><label for="f-'+id+'-note">Notes et exemples (sans cotation)</label><textarea id="f-'+id+'-note" data-f="note">'+esc(a.note||"")+'</textarea></div></article>';
+  }
+  var sb=[0,1,2,3].map(function(n){return '<button type="button" data-s="'+n+'" aria-pressed="'+(a.s===n)+'" aria-label="Cotation '+n+'">'+n+'</button>'}).join("")
+    +'<button type="button" class="nd" data-s="nd" aria-pressed="'+(a.s==="nd")+'">N/D</button>';
+  function sel(f,label,opts,val,def){return '<div class="fld"><label for="f-'+id+'-'+f+'">'+label+'</label><select id="f-'+id+'-'+f+'" data-f="'+f+'">'+opts.map(function(o){var v=(val==null?def:val);return '<option'+(String(o)===String(v)?" selected":"")+'>'+esc(o)+'</option>'}).join("")+'</select></div>'}
+  var has=(a.s>=2||a.note||(a.src&&a.src!=="Auto-récit")||(a.temp&&a.temp!=="Non documenté")||(a.ctx&&a.ctx!=="1 contexte")||typeof a.imp==="number"||typeof a.pole==="number");
+  var pole="";
+  if(POLE_IDS[id]){
+    var P=[["Plutôt analytique, séquentiel",-1],["Mixte",0],["Plutôt intuitif, analogique",1]];
+    pole='<div class="fld span-all"><label>Pôle observé dans la réponse</label><div class="poles">'+P.map(function(p){return '<button type="button" data-pole="'+p[1]+'" aria-pressed="'+(a.pole===p[1])+'">'+p[0]+'</button>'}).join("")+'</div></div>';
+  }
+  var det='<details class="more"'+(has?" open":"")+'><summary>Source, ancienneté, contextes, retentissement, exemples</summary><div class="grid2">'
+    +sel("src","Source",SRC,a.src,"Auto-récit")
+    +sel("temp","Temporalité",TEMP,a.temp,"Non documenté")
+    +sel("ctx","Contextes",CTXS,a.ctx,"1 contexte")
+    +sel("imp","Retentissement 0-3",["–","0","1","2","3"],typeof a.imp==="number"?a.imp:null,"–")
+    +pole
+    +'<div class="fld span-all"><label for="f-'+id+'-note">Exemple concret (quand, où, comment) et mots exacts</label><textarea id="f-'+id+'-note" data-f="note">'+esc(a.note||"")+'</textarea></div></div></details>';
+  var needEx=typeof a.s==="number"&&a.s>=2&&!(a.note||"").trim();
+  return '<article class="item" data-id="'+id+'">'+head+'<div class="scores" role="group" aria-label="Cotation">'+sb+'</div><p class="exwarn"'+(needEx?"":" hidden")+'>Score 2 ou 3 sans exemple : demandez une situation précise (quand, où, comment).</p>'+det+'</article>';
+}
+
+function barsHtml(R){
+  var rows=DOMS.filter(function(d){return d.bar}).map(function(d){
+    var D=R.dom[d.k],l=lvl(D.mean);
+    var w=D.mean==null?0:D.mean/3*100;
+    return '<div class="bar"><div class="nm">'+esc(d.k)+'<small>'+D.n+'/'+D.total+' items'+(D.multi?' · '+D.multi+' multi-contextes':'')+'</small></div>'
+      +'<div class="tr" role="img" aria-label="'+esc(d.k)+' '+f1(D.mean)+' sur 3"><i style="width:'+w+'%"></i><u style="left:50%"></u><u style="left:'+(2.2/3*100)+'%"></u></div>'
+      +'<div class="lv"><b class="num">'+f1(D.mean)+'</b> · '+esc(l.t)+(D.impMean!=null?' · retent. '+f1(D.impMean):'')+'</div></div>';
+  }).join("");
+  var axis='<div class="axis"><div></div><div><span style="left:0">0</span><span style="left:50%">1,5 modéré</span><span style="left:'+(2.2/3*100)+'%">2,2 fort</span><span style="left:100%">3</span></div><div></div></div>';
+  return '<div class="bars">'+rows+'</div>'+axis;
+}
+
+function evHtml(h){
+  if(!h.ev||!h.ev.list.length)return "";
+  var li=h.ev.list.slice(0,6).map(function(it){
+    var a=it.a;
+    var tags=[a.src||"Auto-récit",(a.temp&&a.temp!=="Non documenté")?a.temp:null,a.ctx||"1 contexte",typeof a.imp==="number"?"retentissement "+a.imp:null].filter(Boolean).join(" · ");
+    return '<li><span class="sc">'+a.s+'</span><span><b>'+it.q[0]+'</b> '+esc(short(it.q[2]))+'<span class="tags">'+esc(tags)+'</span>'+(a.note?'<q>'+esc(short(a.note,220))+'</q>':'<span class="tags" style="color:var(--warn);font-weight:600">Sans exemple concret</span>')+'</span></li>';
+  }).join("");
+  return '<p class="sub-t">Arguments issus du recueil</p><ul class="evi">'+li+'</ul>'
+    +'<p class="corr">'+h.ev.list.length+' item'+(h.ev.list.length>1?"s":"")+' à score 2 ou 3'+(h.ev.list.length>6?' (6 affichés)':'')+', dont '+h.ev.corr+' corroboré'+(h.ev.corr>1?"s":"")+' par une source autre que l’auto-récit (proche, observation, dossier).</p>';
+}
+
+function lcHtml(h){
+  var out="";
+  if(h.poleN>=1)out+=poleSliderHtml(h.pole,"Analytique, séquentiel (laminaire)","Intuitif, analogique (complexe)")+'<p class="corr">'+h.poleN+' item'+(h.poleN>1?"s":"")+' de style placé'+(h.poleN>1?"s":"")+' sur le curseur.</p>';
+  else out+='<p class="corr">Aucun item de style placé sur le curseur (PRO01 à PRO03, PRO06 à PRO09).</p>';
+  if(h.lamIdx!=null&&h.cpxIdx!=null)out+='<div class="dual"><div class="meter"><div class="lab"><span>Indice analytique (cognition + style)</span><b class="num">'+f1(h.lamIdx)+'</b></div><div class="track"><div class="fill" style="width:'+(h.lamIdx/3*100)+'%"></div></div></div>'
+    +'<div class="meter"><div class="lab"><span>Indice intuitif (sensibilité + style + régulation)</span><b class="num">'+f1(h.cpxIdx)+'</b></div><div class="track"><div class="fill alt" style="width:'+(h.cpxIdx/3*100)+'%"></div></div></div></div>';
+  return out;
+}
+
+function therRecap(R){
+  var m=function(ids){var v=[];ids.forEach(function(id){var a=S.a[id];if(isNum(a)&&scorable(id))v.push(a.s)});return v.length?avg(v):null};
+  return recapProfile(m,R.poleN>=3?R.pole:null);
+}
+function recapCardT(R){
+  var r=therRecap(R);
+  return '<section class="card"><h2>Caractéristiques HPI et besoins fondamentaux</h2><p class="lead">Regroupement des items du recueil selon les caractéristiques décrites dans la littérature de pratique (Micheau, Adda, test de Rocamora d’après Dąbrowski). Score moyen ≥ 1,5 sur 3 : trait ressortant. Il n’est pas nécessaire que toutes soient présentes, et aucune ne prouve un HPI.</p>'
+   +'<div class="note"><b>'+recapSentence(r)+'</b> Ce portrait décrit un fonctionnement compatible ou non avec un HPI. La conclusion relève d’un bilan psychométrique.</div>'
+   +'<div class="rc-grid2"><div><h3>Caractéristiques</h3>'+recapCaracHtml(r,esc)+'</div><div><h3>Besoins fondamentaux probables</h3>'+recapNeedsHtml(r,0)+'</div></div></section>';
+}
+function renderResultats(){
+  var R=compute();
+  if(!R.nScored){
+    $("view").innerHTML='<section class="card"><h2>Aucune réponse cotée</h2><p class="lead">Les résultats apparaissent dès que des items sont cotés dans l’entretien.</p><div class="row" style="margin-top:12px"><button class="btn" data-tab-go="entretien">Commencer l’entretien</button><button class="btn ghost" data-example="1">Voir un dossier exemple fictif</button></div></section>';
+    return;
+  }
+  var H=hypotheses(R);
+  var v='';
+  if(R.safety)v+='<div class="note alert">Alerte sécurité : reprendre immédiatement les items SEC01 et SEC02 et prioriser l’évaluation clinique et l’orientation adaptées.</div>';
+  if(R.confound.length)v+='<div class="note warn"><b>Facteurs pouvant modifier la présentation</b> (items '+R.confound.join(", ")+' cotés 2 ou plus) : sommeil, santé, traitement, humeur ou trauma. Prudence dans toute interprétation cognitive.</div>';
+  if(R.exN&&R.exCov<0.5)v+='<div class="note warn"><b>Exemples manquants.</b> '+(R.exN-R.exOK)+' item'+((R.exN-R.exOK)>1?"s cotés":" coté")+' 2 ou 3 sans exemple concret. Sans situation précise, ces scores restent des impressions : reprenez-les avec la personne avant de conclure.</div>';
+  v+='<div class="note"><b>Lecture de cette page.</b> Les profils ci-dessous sont des hypothèses dimensionnelles argumentées à partir de l’entretien. Aucun ne vaut diagnostic. La conclusion HPI ou THPI relève d’une évaluation psychométrique et clinique par un professionnel qualifié.</div>';
+  v+='<section class="card"><h2>Qualité du recueil</h2><p class="lead">Plus le recueil est complet, corroboré et ancien, plus les hypothèses sont solides.</p><div class="meters">'
+    +meter("Complétude",R.comp,pct(R.comp)+" %")
+    +meter("Sources hors auto-récit",R.pNon,pct(R.pNon)+" %")
+    +meter("Enfance + actuel",R.pDev,pct(R.pDev)+" %")
+    +meter("Exemples pour les items à 2 ou 3",R.exCov,pct(R.exCov)+" %")
+    +'</div><p style="margin-top:12px">Niveau d’étayage documentaire : <b>'+R.etay+'</b></p></section>';
+  v+='<section class="card"><h2>Profil par domaine</h2><p class="lead">Moyenne des réponses cotées de 0 à 3. Repères à 1,5 (signal modéré) et 2,2 (signal fort, à corroborer).</p>'+barsHtml(R)+'</section>';
+  var rad=Object.keys(HYP).map(function(t){return {label:HYP[t],v:R.hyp[t]}});
+  v+='<section class="card"><h2>Cinq hyperstimulabilités</h2><p class="lead">Repère heuristique issu du test de Rocamora (Dąbrowski, Piechowski). Une intensité élevée est un trait de fonctionnement : elle ne prouve ni un HPI, ni un trouble. Décrire fréquence, déclencheurs, régulation et retentissement.</p>'+radarSvg(rad)+'<p class="corr" style="text-align:center">Items cotés par axe : '+Object.keys(HYP).map(function(t){return HYP[t].toLowerCase()+" "+R.hypN[t]}).join(" · ")+'</p></section>';
+  v+=recapCardT(R);
+  v+='<h2 style="font-family:var(--font-display);font-weight:700;font-size:22px;letter-spacing:-.01em;margin-top:6px">Hypothèses argumentées</h2><div class="hyp">';
+  H.forEach(function(h){
+    v+='<section class="card"><div class="hhead"><h3>'+esc(h.title)+'</h3>'+pillHtml(h.kind,h.status)+'</div>'
+      +'<p class="hsum" style="margin-top:8px">'+esc(h.sum)+'</p>'
+      +(h.id==="lc"?lcHtml(h):"")
+      +evHtml(h)
+      +'<p class="sub-t">Limites et différentiel</p><p class="lead">'+esc(h.lim)+'</p>'
+      +'<p class="sub-t">Décision et orientation</p><p>'+esc(h.orient)+'</p></section>';
+  });
+  v+='</div><div class="row"><button class="btn" data-tab-go="compte-rendu">Générer le compte rendu</button></div>';
+  $("view").innerHTML=v;
+}
+function meter(l,r,t){return '<div class="meter"><div class="lab"><span>'+l+'</span><b class="num">'+t+'</b></div><div class="track"><div class="fill" style="width:'+Math.min(100,r*100)+'%"></div></div></div>'}
+
+function renderPsy(){$("view").innerHTML=exoCard()}
+function updatePsyRead(){}
+
+function renderCR(){
+  var R=compute();
+  if(!R.nScored&&!S.cr.manual){
+    $("view").innerHTML='<section class="card"><h2>Compte rendu</h2><p class="lead">Cotez des items dans l’entretien pour générer une trame de compte rendu argumentée.</p><div class="row" style="margin-top:12px"><button class="btn" data-tab-go="entretien">Commencer l’entretien</button><button class="btn ghost" data-example="1">Voir un dossier exemple fictif</button></div></section>';
+    return;
+  }
+  var H=hypotheses(R);
+  if(!S.cr.manual)S.cr.text=buildCR(R,H);
+  $("view").innerHTML='<section class="card cr"><h2>Compte rendu rapide</h2><p class="lead">Trame générée selon votre modèle. Relisez, complétez les arguments cliniques et ajustez avant tout usage. Le texte reste modifiable.</p>'
+    +'<div class="row" style="margin:12px 0"><button class="btn" id="crCopy">Copier le texte</button><button class="btn ghost" id="crRegen">Régénérer depuis le recueil</button><span class="lead" id="crState">'+(S.cr.manual?"Texte modifié à la main : la régénération l’écrasera.":"Texte synchronisé avec le recueil.")+'</span></div>'
+    +'<textarea id="crText" aria-label="Texte du compte rendu" spellcheck="true">'+esc(S.cr.text)+'</textarea></section>';
+}
+
+function render(){
+  document.querySelectorAll("#tabs button").forEach(function(b){b.setAttribute("aria-current",b.getAttribute("data-tab")===UI.tab?"page":"false")});
+  if(UI.tab==="entretien")renderEntretien();
+  else if(UI.tab==="resultats")renderResultats();
+  else if(UI.tab==="psychometrie")renderPsy();
+  else renderCR();
+  updateChrome();
+}
+function go(tab){
+  UI.tab=tab;
+  if(location.hash!=="#"+tab){try{history.replaceState(null,"","#"+tab)}catch(e){location.hash=tab}}
+  render();window.scrollTo(0,0);
+}
+function fromHash(){var h=(location.hash||"").slice(1);return ["entretien","resultats","psychometrie","compte-rendu"].indexOf(h)>=0?h:null}
+
+/* ---------- Exemple fictif ---------- */
+function loadExample(){
+  S=fresh();S.ex=true;
+  S.pt={nom:"EXEMPLE (fictif)",date:today(),ther:"",motif:"Se demande si son fonctionnement correspond à un haut potentiel. Fatigue sensorielle au travail, sentiment de décalage depuis l’enfance."};
+  function e(id,s,src,temp,ctx,imp,note,pole){S.a[id]={s:s,src:src,temp:temp,ctx:ctx,imp:imp,note:note||""};if(pole!=null)S.a[id].pole=pole}
+  var A="Auto-récit",P="Proche",D="Dossier",C1="1 contexte",C2="2 contextes",C3="3+ contextes";
+  e("CTX01",undefined);delete S.a.CTX01;S.a.CTX01={note:"Veut comprendre son fonctionnement, pas forcément une étiquette."};
+  e("CTX04",1,A,"Actuel",C1,1,"Sommeil court en période de charge.");
+  e("SEC01",0,A,"Actuel",C1,0,"");
+  e("DEV01",3,P,"Enfance",C2,1,"Lisait seule à 4 ans (confirmé par la mère), collections de minéraux.");
+  e("DEV02",2,D,"Enfance",C2,1,"Bulletins : « brillante mais rêveuse », ennui en classe.");
+  e("DEV03",2,A,"Enfance + actuel",C2,2,"Plus à l’aise avec les adultes, quelques moqueries au collège.");
+  e("DEV04",2,P,"Enfance + actuel",C2,1,"Étiquettes de vêtements, bruits de cantine.");
+  e("DEV05",3,P,"Enfance",C2,1,"« Trop sensible », « dans la lune ».");
+  [["COG01",3],["COG02",3],["COG03",3],["COG04",2],["COG05",2],["COG06",3],["COG07",2],["COG08",2],["COG09",2]].forEach(function(x){e(x[0],x[1],A,"Enfance + actuel",C2,1,x[0]==="COG02"?"Doit comprendre le système avant d’apprendre ; autodidacte en informatique.":"")});
+  [["ENT01",2],["ENT02",2],["ENT03",2],["ENT04",2],["ENT05",1]].forEach(function(x){e(x[0],x[1],A,"Actuel",C1,1,"")});
+  [["SEN01",3],["SEN02",3],["SEN03",3],["SEN04",3],["SEN05",3],["SEN06",2],["SEN07",2],["SEN08",0]].forEach(function(x){e(x[0],x[1],x[0]==="SEN01"?P:A,"Enfance + actuel",C3,2,x[0]==="SEN01"?"Open space insupportable, néons, odeurs ; casque anti-bruit.":"")});
+  e("PRO01",3,A,"Actuel",C2,1,"Raconte par images et ambiances avant les faits.",1);
+  e("PRO02",3,A,"Actuel",C2,1,"Passe d’un domaine à l’autre par associations.",1);
+  e("PRO03",2,A,"Actuel",C2,1,"Décompose parfois, mais démarre à l’intuition.",0);
+  e("PRO04",3,A,"Enfance + actuel",C2,2,"Se sent décalée, camoufle en réunion.");
+  e("PRO05",3,A,"Actuel",C2,2,"Performante en petit groupe calme, s’effondre en open space.");
+  [["REG01",2],["REG02",2],["REG03",2],["REG04",2],["REG05",2],["REG06",1],["REG07",3]].forEach(function(x){e(x[0],x[1],A,"Actuel",C2,1,"")});
+  e("TDA01",1,A,"Enfance",C1,1,"Étourderies à l’école, mais sans plainte des enseignants.");
+  e("TDA02",1,A,"Actuel",C1,1,"");
+  e("TDA03",2,A,"Actuel",C2,1,"Oublis, difficulté à estimer le temps.");
+  e("TDA04",1,A,"Actuel",C1,1,"");
+  e("TDA05",2,A,"Actuel",C2,1,"Très efficace sur un sujet passionnant.");
+  [["TSA01",1],["TSA02",1],["TSA03",1],["TSA04",0],["TSA05",1]].forEach(function(x){e(x[0],x[1],A,"Actuel",C1,0,"")});
+  [["COM01",1],["COM02",1],["COM03",0],["COM04",1]].forEach(function(x){e(x[0],x[1],A,"Actuel",C1,0,"")});
+  var DEF={"Développement":2,"Cognition":2,"Intellectuel":2,"Imaginatif":3,"Psychomoteur":1,"Sensoriel":2,"Émotionnel":3,"Sens et valeurs":2,"Style":3,"Régulation":2,"TDAH":1,"TSA":1,"Comorbidités":1};
+  Q.forEach(function(q){var id=q[0];if(!scorable(id)||S.a[id]||DEF[q[1]]==null)return;var c=id.charCodeAt(id.length-1)%3;var v=Math.max(0,Math.min(3,DEF[q[1]]+(c===0?1:(c===1?-1:0))));e(id,v,A,"Actuel",C2,1,"")});
+  e("SEC02",0,A,"Actuel",C1,0,"");
+  S.a.PRO06={pole:0.5,note:""};S.a.PRO07={pole:1,note:""};S.a.PRO08={pole:0.5,note:""};
+  UI.sec="Contexte";
+  go("resultats");
+  toast("Dossier exemple fictif chargé");
+}
+
+/* ---------- Événements ---------- */
+document.addEventListener("click",function(ev){
+  var t=ev.target;if(!t.closest)return;
+  var b;
+  if((b=t.closest("[data-tab]"))&&b.closest("#tabs")){go(b.getAttribute("data-tab"));return}
+  if((b=t.closest("[data-tab-go]"))){go(b.getAttribute("data-tab-go"));return}
+  if((b=t.closest("[data-example]"))){loadExample();return}
+  if((b=t.closest("[data-sec]"))){UI.sec=b.getAttribute("data-sec");renderEntretien();return}
+  if((b=t.closest("[data-go]"))){UI.sec=b.getAttribute("data-go");renderEntretien();window.scrollTo(0,0);return}
+  if((b=t.closest("[data-s]"))){
+    var card=b.closest(".item"),id=card.getAttribute("data-id");
+    var a=S.a[id]=S.a[id]||{};
+    var val=b.getAttribute("data-s");val=val==="nd"?"nd":parseInt(val,10);
+    if(a.s===val)delete a.s;else a.s=val;
+    if(typeof a.s==="number"){a.src=a.src||"Auto-récit";a.temp=a.temp||"Non documenté";a.ctx=a.ctx||"1 contexte"}
+    card.querySelectorAll("[data-s]").forEach(function(x){var xv=x.getAttribute("data-s");xv=xv==="nd"?"nd":parseInt(xv,10);x.setAttribute("aria-pressed",String(a.s===xv))});
+    refreshEx(card);save();updateChrome();return}
+  if((b=t.closest("[data-pole]"))){
+    var c2=b.closest(".item"),id2=c2.getAttribute("data-id");var a2=S.a[id2]=S.a[id2]||{};
+    var pv=parseFloat(b.getAttribute("data-pole"));
+    if(a2.pole===pv)delete a2.pole;else a2.pole=pv;
+    c2.querySelectorAll("[data-pole]").forEach(function(x){x.setAttribute("aria-pressed",String(a2.pole===parseFloat(x.getAttribute("data-pole"))))});
+    save();return}
+  if(t.id==="impGo"){doImport();return}
+  if(t.id==="crCopy"){copyText($("crText").value,$("crText"));return}
+  if(t.id==="crRegen"){S.cr.manual=false;renderCR();save();toast("Compte rendu régénéré");return}
+});
+document.addEventListener("input",function(ev){
+  var t=ev.target;
+  if(t.hasAttribute&&t.hasAttribute("data-pt")){S.pt[t.getAttribute("data-pt")]=t.value;if(!S.cr.manual&&UI.tab==="compte-rendu")renderCR();save();return}
+  if(t.hasAttribute&&t.hasAttribute("data-psy")){S.psy[t.getAttribute("data-psy")]=t.value;updatePsyRead();save();return}
+  if(t.id==="crText"){S.cr.text=t.value;S.cr.manual=true;var st=$("crState");if(st)st.textContent="Texte modifié à la main : la régénération l’écrasera.";save();return}
+  if(t.hasAttribute&&t.hasAttribute("data-f")){
+    var card=t.closest(".item"),id=card.getAttribute("data-id"),f=t.getAttribute("data-f");
+    var a=S.a[id]=S.a[id]||{};
+    if(f==="imp")a.imp=(t.value==="–")?undefined:parseInt(t.value,10);
+    else a[f]=t.value;
+    if(f==="imp"&&a.imp===undefined)delete a.imp;
+    refreshEx(card);save();updateChrome();
+  }
+});
+async function copyText(txt,ta){
+  try{await navigator.clipboard.writeText(txt);toast("Copié")}
+  catch(e){
+    try{if(ta){ta.focus();ta.select();if(document.execCommand("copy")){toast("Copié");return}}}catch(_){}
+    toast("Texte sélectionné : faites Ctrl+C");
+  }
+}
+$("bExport").addEventListener("click",function(){var j=JSON.stringify(S);$("bk").value=j;copyText(j,$("bk"))});
+$("bImport").addEventListener("click",function(){
+  try{var p=JSON.parse($("bk").value);if(!p||!p.a)throw 0;S=Object.assign(fresh(),p);save();render();toast("Dossier restauré")}
+  catch(e){toast("Texte de sauvegarde invalide")}
+});
+$("bExample").addEventListener("click",loadExample);
+var resetArmed=false;
+$("bReset").addEventListener("click",function(){
+  var b=$("bReset");
+  if(!resetArmed){resetArmed=true;b.textContent="Confirmer l’effacement du dossier";setTimeout(function(){resetArmed=false;b.textContent="Nouveau dossier"},4000);return}
+  resetArmed=false;b.textContent="Nouveau dossier";
+  S=fresh();$("bk").value="";UI.sec="Contexte";try{localStorage.removeItem(KEY)}catch(e){}
+  go("entretien");toast("Nouveau dossier créé");
+});
+window.addEventListener("hashchange",function(){var h=fromHash();if(h&&h!==UI.tab){UI.tab=h;render()}});
+
+UI.tab=fromHash()||"entretien";
+render();
+})();
+</script>
+
+</body>
+</html>

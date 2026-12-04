@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<style>html{color-scheme:light dark;-webkit-text-size-adjust:100%}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Explorer mon fonctionnement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: parcours en une colonne de 720px, pages d'énoncés puis graphiques explicatifs. Ton posé, vert-bleu apaisant, second pôle chaud pour le curseur. */
+:root{
+  --bg:#FFF1E9; --surface:#FFFFFF; --ink:#1E1B4B; --muted:#5B5880; --line:#F1DACE;
+  --accent:#2B3CF5; --accent-ink:#FFFFFF; --accent-soft:#E8EAFF;
+  --warm:#F08A5D; --warm-soft:#FDE3D0; --deco1:#FFE0E6; --deco2:#FDD3BE;
+  --warn:#9A4318; --warn-bg:#FDE3D0; --alert:#A3243B; --alert-bg:#FFE0E6;
+  --ok:#2E6B47; --ok-bg:#D4EEDD; --bar:#2B3CF5; --bar-bg:#ECE9FA;
+  --font-body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-display:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#13113A; --surface:#1D1A4F; --ink:#F4EEFF; --muted:#B3B0DC; --line:#34307A;
+  --accent:#8F9BFF; --accent-ink:#13113A; --accent-soft:#2A2870;
+  --warm:#FFB38A; --warm-soft:#44291E; --deco1:#2A2870; --deco2:#3A2F7A;
+  --warn:#FFB38A; --warn-bg:#44291E; --alert:#FFA3B5; --alert-bg:#4A1D2C;
+  --ok:#9BDDB4; --ok-bg:#1D3F2D; --bar:#8F9BFF; --bar-bg:#2C2970;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13113A; --surface:#1D1A4F; --ink:#F4EEFF; --muted:#B3B0DC; --line:#34307A;
+  --accent:#8F9BFF; --accent-ink:#13113A; --accent-soft:#2A2870;
+  --warm:#FFB38A; --warm-soft:#44291E; --deco1:#2A2870; --deco2:#3A2F7A;
+  --warn:#FFB38A; --warn-bg:#44291E; --alert:#FFA3B5; --alert-bg:#4A1D2C;
+  --ok:#9BDDB4; --ok-bg:#1D3F2D; --bar:#8F9BFF; --bar-bg:#2C2970;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 100% 0,var(--deco1) 0 180px,transparent 181px),radial-gradient(circle at 0 100%,var(--deco2) 0 160px,transparent 161px)}
+.eyebrow{display:block;font-size:11.5px;letter-spacing:.18em;font-weight:700;color:var(--accent);text-transform:uppercase}
+.exwarn{font-size:13px;color:var(--warn);background:var(--warn-bg);border-radius:8px;padding:6px 10px;margin-top:10px;font-weight:600}
+.ex-note{background:var(--warm-soft);border-left:4px solid var(--warm)}
+.wrap{max-width:720px;margin:0 auto}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);
+  margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px))) calc(-1 * max(16px,env(safe-area-inset-right,0px)));
+  padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.top .wrap{padding-block:10px}
+.toprow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.toprow b{font-weight:700;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.toprow{flex-wrap:wrap}
+.toprow span{font-size:12.5px;color:var(--muted)}
+.prog{height:6px;background:var(--bar-bg);border-radius:9px;overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+
+main{padding-top:22px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+h1.hero{font-family:var(--font-display);font-weight:800;font-size:34px;letter-spacing:-.02em;line-height:1.12;text-wrap:balance}
+h2{font-family:var(--font-display);font-weight:700;font-size:23px;letter-spacing:-.015em;line-height:1.2;text-wrap:balance}
+.lead{color:var(--muted);font-size:15px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.note{background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:14.5px}
+.note.alert{background:var(--alert-bg);color:var(--alert)}
+.note.alert b{font-weight:700}
+.sos{margin-top:16px}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld label{font-size:13px;font-weight:600;color:var(--muted)}
+.fld input,.fld textarea{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;width:100%;min-width:0}
+.fld textarea{resize:vertical;min-height:84px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:99px;padding:12px 24px;font-weight:600;cursor:pointer;font-size:16px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--alert-bg);color:var(--alert);border:1px solid var(--alert)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.check input{margin-top:4px;width:20px;height:20px;flex:none;accent-color:var(--accent)}
+
+.stress{display:flex;gap:5px;flex-wrap:wrap}
+.stress button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.stress button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+.items{display:flex;flex-direction:column;gap:12px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stmt{font-size:16.5px;font-weight:500;line-height:1.45}
+.scale{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.scale button{min-height:46px;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;font-weight:500;line-height:1.2}
+.scale button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.flags{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:14px}
+.flags label{display:flex;gap:7px;align-items:center;cursor:pointer}
+.flags input{width:18px;height:18px;accent-color:var(--accent)}
+.ex summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:600;margin-top:10px}
+.ex textarea{margin-top:8px;width:100%;min-height:70px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.pends{display:flex;justify-content:space-between;gap:14px;font-size:14px;color:var(--muted);margin:10px 0 8px}
+.pends span{max-width:47%}
+.pends span:last-child{text-align:right}
+.poles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.poles button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.poles button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pslide{margin-top:14px}
+.ptrack{position:relative;height:12px;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--bar-bg) 50%,var(--warm))}
+.ptrack i{position:absolute;top:-6px;width:8px;height:24px;border-radius:4px;background:var(--ink);transform:translateX(-50%)}
+
+/* graphiques */
+.fig h2{margin-bottom:6px}
+.bars{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.bar .lab{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:600}
+.bar .lab span:last-child{color:var(--muted);font-weight:500;font-size:14px;text-align:right}
+.bar .tr{position:relative;height:14px;background:var(--bar-bg);border-radius:6px;margin-top:5px}
+.bar .tr i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:6px}
+.bar .tr u{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--muted);opacity:.6;text-decoration:none}
+.bar p{font-size:13.5px;color:var(--muted);margin-top:4px}
+.legendlist{display:flex;flex-direction:column;gap:10px;margin-top:14px;font-size:15px}
+.legendlist b{font-weight:700}
+.legendlist span.w{color:var(--accent);font-weight:700}
+.pedago details{border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:10px;background:var(--surface)}
+.pedago details[open]{background:var(--accent-soft)}
+.pedago summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.pedago details p{margin-top:10px}
+.pedago .tips{margin:10px 0 0 18px;padding:0}.pedago .tips li{margin-top:6px}
+.pedago .tag{display:inline-block;background:var(--warm-soft);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;margin-bottom:4px}
+.pistes .cat{font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-top:18px}
+.pistes .pi{border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:8px;background:var(--surface)}
+.pistes .pi b{display:block}.pistes .pi ol{margin:8px 0 0 18px;padding:0}.pistes .pi li{margin-top:6px}.pistes .pi p{margin-top:8px}.pistes .pi small{display:block;color:var(--muted);margin-top:4px}
+.mode .ms{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.mode .ms h3{font-size:16px;font-weight:800;margin:0 0 6px;color:var(--ink)}
+.mode .ms ul{margin:6px 0 0 18px;padding:0}.mode .ms li{margin-top:6px}
+.mode .ms.fit{background:var(--accent-soft)}.mode .ms.warn{background:var(--warm-soft)}
+.mode .ms .ex{font-style:italic;color:var(--muted)}
+.rc-grid{display:grid;gap:10px;margin-top:12px}
+.rc{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--surface)}
+.rc.on{background:var(--accent-soft);border-color:transparent}
+.rc h4{font-size:15px;font-weight:800;margin:0}.rc p{font-size:14px;color:var(--muted);margin-top:4px}
+.rc .lv,.nd .lv{float:right;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--warm-soft);color:var(--ink);margin-left:8px}
+.rc .tr{height:6px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}.rc .tr i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.rc-more{margin-top:14px}.rc-more summary,.nd summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.nd{border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:10px;background:var(--surface)}.nd[open]{background:var(--accent-soft)}
+.nd p{margin-top:10px}.nd .tips{margin:10px 0 0 18px;padding:0}.nd .tips li{margin-top:6px}
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.jump button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.wk label{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:15px;cursor:pointer}.wk input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--accent)}
+.wk .grp{font-weight:800;margin-top:16px;color:var(--ink)}
+.trk .sl{margin-top:12px}.trk .sl label{display:flex;justify-content:space-between;font-weight:600}.trk input[type=range]{width:100%;accent-color:var(--accent)}
+.hist{margin-top:14px}.hist .hr{display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:4px}.hist .hr i{flex:1;border-radius:4px 4px 0 0;background:var(--accent);min-height:3px}.hist .hr i.n{background:var(--line)}.hist .hr.c i{background:var(--warm)}.hist .hr.h i{background:#7FC8A3}
+.hist .ht{font-size:13px;color:var(--muted);margin-top:8px}
+.jr .je{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:10px;background:var(--surface)}.jr .je small{color:var(--muted)}
+.jr textarea,.trk textarea,.wk textarea{width:100%;min-height:70px;margin-top:8px;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);color:var(--ink)}
+.keep{margin-top:14px;font-size:14px;color:var(--muted);border-left:3px solid var(--line);padding-left:12px}
+.code{width:100%;min-height:120px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.toast.on{opacity:1}
+@media (max-width:520px){
+  h1.hero{font-size:28px}
+  .scale{grid-template-columns:1fr 1fr}
+  .card{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="toprow"><b>Explorer mon fonctionnement</b><span id="stepTxt"></span></div>
+  <div class="prog" role="progressbar" aria-label="Avancement"><i id="progFill"></i></div>
+</div></header>
+<div class="wrap"><div id="sosSlot"></div><main id="view"></main></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+/* ===== Catalogue partagé (thérapeute + patient) ===== */
+var DOMS=[
+ {k:"Contexte",d:"Demande, déclencheur, facteurs de passation",bar:false},
+ {k:"Sécurité",d:"Priorité clinique",bar:false},
+ {k:"Développement",d:"Signes depuis l’enfance",bar:true},
+ {k:"Cognition",d:"Compréhension, abstraction, mémoire, métacognition",bar:true},
+ {k:"Intellectuel",d:"Hyperstimulabilité intellectuelle",bar:true},
+ {k:"Imaginatif",d:"Hyperstimulabilité imaginative",bar:true},
+ {k:"Psychomoteur",d:"Hyperstimulabilité psychomotrice",bar:true},
+ {k:"Sensoriel",d:"Hyperstimulabilité sensorielle, haute sensibilité",bar:true},
+ {k:"Émotionnel",d:"Hyperstimulabilité émotionnelle, empathie",bar:true},
+ {k:"Sens et valeurs",d:"Entéléchie, autonomie, idéalisme, justice",bar:true},
+ {k:"Style",d:"Analytique ou intuitif (descriptif, non officiel)",bar:true},
+ {k:"Régulation",d:"Perfectionnisme, camouflage, récupération",bar:true},
+ {k:"TDAH",d:"Mini-écran différentiel",bar:true},
+ {k:"TSA",d:"Mini-écran différentiel",bar:true},
+ {k:"Comorbidités",d:"Humeur, trauma, DYS, santé, sommeil",bar:true}
+];
+var HYP={psy:"Psychomotrice",sen:"Sensorielle",emo:"Émotionnelle",int:"Intellectuelle",ima:"Imaginative"};
+/* [id, domaine, question thérapeute, ce que cela explore, énoncé patient, type (s=cotation, n=notes, p=pôle), hyperstimulabilité, pôle gauche, pôle droit, 1 = thérapeute seulement] */
+var Q=[
+["CTX01","Contexte","Qu’est-ce qui vous amène aujourd’hui et qu’espérez-vous comprendre ou changer ?","Demande initiale, objectifs, attentes, besoin de validation.","Qu’est-ce qui vous amène aujourd’hui ? Qu’espérez-vous comprendre ou changer ?","n"],
+["CTX02","Contexte","Quand cette question a-t-elle émergé ? Y a-t-il eu un déclencheur ou un diagnostic dans la famille ?","Temporalité, effet miroir, transition, crise, diagnostic d’un proche.","Quand cette question est-elle apparue ? Y a-t-il eu un déclencheur (lecture, diagnostic d’un proche, crise, changement de vie) ?","n"],
+["CTX03","Contexte","Comment évaluez-vous votre stress aujourd’hui et habituellement, de 0 à 10 ?","État actuel et modulation par la situation. À comparer avant, pendant et après l’entretien.","Stress en ce moment","n"],
+["CTX05","Contexte","Y a-t-il des personnes de votre famille (lien du sang) concernées par des atypies ?","Hérédité : haut potentiel, TDAH, TSA, dys, hypersensibilité dans la famille.","Dans ma famille (liens du sang), certaines personnes ont des particularités (haut potentiel, hypersensibilité, TDAH, autisme, dys…). Lesquelles ?","n"],
+["CTX04","Contexte","Le sommeil, les douleurs, les migraines, un traitement ou des substances peuvent-ils modifier votre fonctionnement actuel ?","Facteurs somatiques et contextuels. Cotation = degré d’influence possible.","Mon sommeil, des douleurs, des migraines, un traitement ou des substances influencent mon fonctionnement en ce moment."],
+["SEC01","Sécurité","Y a-t-il actuellement une mise en danger, un trouble alimentaire ou une consommation problématique ?","Priorité clinique et orientation urgente si nécessaire.","Il m’arrive de me mettre en danger, ou d’avoir une consommation (alcool, médicaments, autres) ou un rapport à l’alimentation qui m’inquiète."],
+["SEC02","Sécurité","Y a-t-il actuellement des idées suicidaires ?","Priorité clinique. Explorer fréquence, intensité, projet, moyens, soutien.","Ces derniers temps, j’ai pensé à mettre fin à mes jours."],
+["DEV01","Développement","Comment étiez-vous enfant lorsque vous étiez très intéressé par un sujet ?","Lecture, questions, jeux, collections, construction, imagination.","Enfant, quand un sujet m’intéressait, je m’y plongeais complètement (lecture, questions sans fin, collections, constructions)."],
+["DEV02","Développement","Comment se passaient les apprentissages et les consignes à l’école ?","Rapidité, ennui, erreurs, lenteur, besoin de comprendre, compensation.","À l’école, je comprenais vite certaines choses et je m’ennuyais souvent."],
+["DEV03","Développement","Comment se passaient les relations avec les pairs et les adultes ?","Décalage, solitude, recherche d’adultes, imitation, harcèlement.","Enfant, je me sentais décalé(e) par rapport aux autres enfants, ou plus à l’aise avec les adultes."],
+["DEV04","Développement","Quelles particularités sensorielles ou motrices existaient déjà dans l’enfance ?","Bruit, vêtements, alimentation, lumière, mouvement, recherche ou évitement.","Enfant, j’étais gêné(e) par le bruit, les étiquettes, certaines textures, les odeurs ou la lumière."],
+["DEV05","Développement","Quels commentaires revenaient souvent dans votre entourage ?","« Trop sensible », « trop rapide », « brillant », « paresseux », « dans la lune ».","Mon entourage me disait souvent que j’étais « trop sensible », « dans la lune », « trop rapide » ou « bizarre »."],
+["COG01","Cognition","Avez-vous souvent la sensation de comprendre rapidement avant de pouvoir expliquer comment ?","Vitesse, automatisation, métacognition. Demander un exemple récent et un contre-exemple.","Je comprends souvent très vite, avant de pouvoir expliquer comment j’y suis arrivé(e)."],
+["COG02","Cognition","Avez-vous besoin de comprendre le système, le pourquoi et les liens avant d’apprendre ?","Abstraction, compréhension conceptuelle, rapport aux consignes.","J’ai besoin de comprendre le système, le pourquoi et les liens avant d’apprendre quelque chose."],
+["COG03","Cognition","Pouvez-vous rester concentré très longtemps sur un sujet qui vous intéresse ?","Hyperfocalisation. Comparer avec une tâche peu motivante.","Je peux rester concentré(e) très longtemps sur un sujet qui me passionne."],
+["COG04","Cognition","Comment mémorisez-vous le mieux ?","Images, sons, rythme, logique, répétition, mouvement, contexte émotionnel. Noter la stratégie.","Je retiens très facilement ce qui m’intéresse."],
+["COG05","Cognition","Vous arrive-t-il de ne pas pouvoir montrer votre raisonnement parce que la réponse vous paraît évidente ?","Métacognition, pression, inhibition, explicitation.","Il m’arrive de ne pas pouvoir montrer mon raisonnement parce que la réponse me paraît évidente."],
+["COG06","Cognition","Avez-vous souvent plusieurs hypothèses ou scénarios en même temps ?","Flexibilité, surcharge, rumination, créativité.","J’ai souvent plusieurs hypothèses ou scénarios en tête en même temps."],
+["COG07","Cognition","Comment réagissez-vous lorsque vous devez ralentir, répéter ou suivre une procédure imposée ?","Frustration, tolérance, besoin de contrôle, adaptation.","Je supporte mal de devoir ralentir, répéter ou suivre une procédure imposée."],
+["COG08","Cognition","Quels sujets avez-vous approfondis au point de devenir une personne-ressource ?","Profondeur, autodidaxie, transfert, expertise réelle.","J’ai approfondi des sujets au point de devenir une personne-ressource pour d’autres."],
+["COG09","Cognition","Comment distinguez-vous une intuition, une hypothèse et un fait vérifié ?","Esprit critique et métacognition.","Je distingue bien une intuition, une hypothèse et un fait vérifié."],
+["COG10","Cognition","Avez-vous une grande agilité verbale, et ce depuis votre jeune âge ?","Test de Rocamora (intelligence brute). Ancienneté de l’aisance verbale.","J’ai une grande aisance avec les mots, et c’est le cas depuis mon jeune âge."],
+["COG11","Cognition","Vous a-t-on déjà dit que vous aviez une mémoire exceptionnelle ?","Test de Rocamora. Mémoire rapportée par des tiers. Une bonne mémoire n’est pas une preuve.","On m’a souvent dit que j’avais une très bonne mémoire."],
+["COG12","Cognition","Savez-vous manipuler mentalement beaucoup d’informations, visualiser des systèmes complexes ?","Test de Rocamora. Mémoire de travail subjective, visualisation de systèmes.","Je peux garder en tête beaucoup d’informations à la fois ou visualiser des systèmes complexes."],
+["COG13","Cognition","Faites-vous facilement plusieurs choses à la fois (suivre deux conversations, parler et écrire) ?","Test de Rocamora, HPI Talent. Distinguer des TDAH et dispersion.","Je fais facilement plusieurs choses à la fois (suivre deux conversations, écouter en rêvant…)."],
+["COG14","Cognition","Anticipez-vous des conséquences ou des tendances avant les autres ?","Roeper : modèle de développement, anticipation. Demander un exemple.","J’anticipe souvent des conséquences ou des problèmes avant les autres."],
+["COG15","Cognition","Vos pensées sont-elles très indépendantes, voire divergentes de celles de votre entourage ?","Test de Rocamora. Indépendance de pensée, pensée divergente.","Mes pensées sont très indépendantes et souvent différentes de celles de mon entourage."],
+["COG16","Cognition","Avez-vous tellement d’intérêts ou de talents qu’il est difficile de vous focaliser sur une seule chose ?","Multipotentialité (Hollingworth). Distinguer TDAH, fuite, anxiété.","J’ai tellement d’intérêts que j’ai du mal à me concentrer sur une seule chose de façon satisfaisante."],
+["INT01","Intellectuel","Avez-vous besoin de toujours tout remettre en question ?","Hyperstimulabilité intellectuelle (Rocamora). La curiosité existe dans tous les profils.","J’ai besoin de toujours tout remettre en question.","s","int"],
+["INT02","Intellectuel","Aimez-vous explorer une large variété de théories et d’idées ?","Hyperstimulabilité intellectuelle.","J’aime explorer une grande variété de théories et d’idées.","s","int"],
+["INT03","Intellectuel","Êtes-vous capable d’examiner des idées hors du cadre de votre propre opinion ?","Flexibilité, esprit critique.","Je peux examiner sérieusement des idées qui contredisent mon opinion.","s","int"],
+["INT04","Intellectuel","Aimez-vous la recherche, l’analyse et la pensée théorique ?","Goût pour l’abstraction.","J’aime la recherche, l’analyse et la réflexion théorique.","s","int"],
+["INT05","Intellectuel","La résolution de problèmes est-elle une source d’immense satisfaction ?","Motivation par le défi.","Résoudre un problème difficile me procure une immense satisfaction.","s","int"],
+["INT06","Intellectuel","Les discussions intenses vous fascinent-elles ?","Appétence pour l’échange d’idées.","Les discussions intenses me fascinent.","s","int"],
+["INT07","Intellectuel","Vous pensez-vous excessivement curieux et investigateur ?","Curiosité. Chercher qualité, ancienneté, flexibilité et retentissement.","Je suis excessivement curieux(se) : je cherche à comprendre bien plus loin que la plupart des gens.","s","int"],
+["IMA01","Imaginatif","Écrivez-vous, parlez-vous, pensez-vous ou rêvez-vous au sens figuré des choses ?","Hyperstimulabilité imaginative (Rocamora).","Je pense, je parle ou je rêve souvent au sens figuré (images, métaphores).","s","ima"],
+["IMA02","Imaginatif","Vous arrive-t-il d’embellir une vérité brute pour rendre la chute plus incisive ou amusante ?","Imagination, humour, récit.","J’embellis volontiers une histoire pour la rendre plus drôle ou plus frappante.","s","ima"],
+["IMA03","Imaginatif","Aimez-vous vous exprimer avec une riche association d’images et d’impressions ?","Associations, langage imagé.","J’aime m’exprimer avec beaucoup d’images et d’impressions.","s","ima"],
+["IMA04","Imaginatif","Vous a-t-on dit que vous aviez un sens de l’humour un peu particulier ?","Humour souvent incompris (HPI Talent).","On me dit que j’ai un humour particulier, parfois incompris.","s","ima"],
+["IMA05","Imaginatif","Vous arrive-t-il de recréer des événements pour renforcer votre vision de la vie ? Comment le vivez-vous ?","Ne pas confondre imagination, dissociation, rumination ou croyances inhabituelles.","Il m’arrive de recréer ou de réarranger des événements dans ma tête pour qu’ils collent à ma vision de la vie.","s","ima"],
+["IMA06","Imaginatif","Avez-vous une imagination très vivante, une grande capacité de visualisation ?","Visualisation, imagination débordante.","J’ai une imagination très vivante et je visualise facilement des scènes ou des systèmes.","s","ima"],
+["PSY01","Psychomoteur","Êtes-vous très énergique ? Vous reproche-t-on cette énergie ?","Hyperstimulabilité psychomotrice (lien TDAH).","J’ai beaucoup d’énergie, et on me l’a déjà reproché.","s","psy"],
+["PSY02","Psychomoteur","Aimez-vous l’activité physique intense ou le mouvement ? Exemples.","Besoin de mouvement.","J’ai besoin d’activité physique intense ou de bouger souvent.","s","psy"],
+["PSY03","Psychomoteur","Vous sentez-vous constamment poussé à agir, incapable de vous détendre ?","Agitation interne, difficulté à ralentir.","Je me sens constamment poussé(e) à agir et j’ai du mal à me détendre.","s","psy"],
+["PSY04","Psychomoteur","Selon vous, êtes-vous impulsif ?","Impulsivité. Dépister TDAH, anxiété, substances, manque de sommeil.","Je suis impulsif(ve) : j’agis ou je parle avant d’avoir réfléchi.","s","psy"],
+["PSY05","Psychomoteur","Avez-vous des tics ou habitudes nerveuses (ongles, objets mâchés, jambes qui bougent) ?","Tension corporelle, autorégulation.","J’ai des habitudes nerveuses (ronger les ongles, mâcher des objets, bouger les jambes…).","s","psy"],
+["PSY06","Psychomoteur","Vous reproche-t-on un débit de parole trop rapide ?","Débit, impatience, vitesse de pensée.","On me reproche de parler trop vite.","s","psy"],
+["PSY07","Psychomoteur","Êtes-vous workaholic ?","Surinvestissement du travail. Explorer épuisement et évitement.","Je travaille ou je m’active au-delà du raisonnable, sans réussir à m’arrêter.","s","psy"],
+["SEN01","Sensoriel","Quels sons, lumières, odeurs, textures, contacts ou environnements vous gênent-ils ?","Seuil sensoriel, déclencheurs, évitements, aménagements.","Certains sons, lumières, odeurs, textures, contacts ou environnements me gênent beaucoup plus que la plupart des gens.","s","sen"],
+["SEN02","Sensoriel","Remarquez-vous des changements subtils dans une pièce, une ambiance ou le visage d’une personne ?","Détection fine. Demander un exemple et vérifier les erreurs d’interprétation possibles.","Je remarque des changements subtils dans une pièce, une ambiance ou le visage de quelqu’un.","s","sen"],
+["SEN03","Sensoriel","Vos réactions émotionnelles sont-elles plus intenses que ce que votre entourage attend ?","Intensité, ancienneté, trait ou état.","Mes réactions émotionnelles sont plus intenses que ce que mon entourage attend.","s","emo"],
+["SEN04","Sensoriel","Avez-vous besoin de vous isoler pour récupérer après les interactions ou les stimulations ?","Récupération, évitement, durée, stratégies.","J’ai besoin de m’isoler pour récupérer après des interactions ou des stimulations.","s"],
+["SEN05","Sensoriel","Êtes-vous particulièrement touché par la musique, l’art, la beauté ou les récits ?","Sensibilité esthétique, non spécifique du HPI.","La musique, l’art, la beauté ou les récits me touchent profondément, parfois jusqu’aux larmes.","s","sen"],
+["SEN06","Sensoriel","Les émotions des autres vous envahissent-elles ou sont-elles difficiles à identifier ?","Empathie affective, cognitive, contagion, alexithymie.","Les émotions des autres m’envahissent ou me sont difficiles à identifier.","s","emo"],
+["SEN07","Sensoriel","Votre corps manifeste-t-il la surcharge par agitation, tics, mutisme, pleurs, colère, fatigue ou douleurs ?","Déclencheurs, régulation, différentiel TDAH, anxiété, TSA.","Quand je suis surchargé(e), mon corps réagit (agitation, tics, mutisme, pleurs, colère, fatigue, douleurs).","s","sen"],
+["SEN08","Sensoriel","Recherchez-vous parfois de fortes stimulations pour vous sentir vivant ou régulé ?","Recherche de stimulation. À distinguer d’impulsivité, TDAH, addiction, hyporéactivité.","Je recherche parfois de fortes stimulations pour me sentir vivant(e) ou apaisé(e).","s","sen"],
+["SEN09","Sensoriel","Êtes-vous enclin à trop manger ou boire (pas forcément de l’alcool), simplement par plaisir ?","Hyperstimulabilité sensorielle (Rocamora). Vérifier alimentation et addictions.","Je mange ou je bois facilement plus que prévu, simplement par plaisir.","s","sen"],
+["SEN10","Sensoriel","Les nouvelles expériences sensorielles vous attirent-elles (nourriture, musique, lieux, sport extrême) ?","Hyperstimulabilité sensorielle (Rocamora). Prise de risque.","Les nouvelles expériences sensorielles m’attirent fortement (goûts, musiques, lieux, sensations).","s","sen"],
+["SEN11","Sensoriel","Quand vous vous souvenez d’une expérience, retrouvez-vous aussi les aspects sensoriels ? Exemples précis.","Mémoire sensorielle (Rocamora).","Quand je repense à un souvenir, je retrouve aussi les sensations (odeurs, sons, lumières, textures).","s","sen"],
+["EMO01","Émotionnel","Avez-vous des montagnes russes émotionnelles, des émotions très intenses positives ou négatives ?","Hyperstimulabilité émotionnelle. Distinguer trait stable, trouble de l’humeur, trauma.","Mes émotions passent par des hauts et des bas très marqués.","s","emo"],
+["EMO02","Émotionnel","Savez-vous décrire vos sentiments avec beaucoup de précision ?","Conscience émotionnelle (Rocamora).","Je sais décrire mes sentiments avec beaucoup de précision.","s","emo"],
+["EMO03","Émotionnel","Avez-vous des attachements émotionnels très intenses aux autres, en dehors de la famille ?","Intensité des attachements. Distinguer dépendance affective.","Je m’attache de façon très intense aux autres, même en dehors de ma famille.","s","emo"],
+["EMO04","Émotionnel","Vos émotions vous mènent-elles à des considérations philosophiques ?","Profondeur émotionnelle (Rocamora).","Mes émotions profondes me mènent à des questionnements philosophiques.","s","emo"],
+["EMO05","Émotionnel","Savez-vous vous protéger de l’empathie ou de la compassion que vous ressentez pour les autres ?","Cotation haute = difficulté à se protéger. Empathie affective et cognitive.","J’ai du mal à me protéger de l’empathie ou de la compassion que je ressens pour les autres.","s","emo"],
+["ENT01","Sens et valeurs","Avez-vous une vision, un projet ou une direction intérieure qui organise vos choix ?","Entéléchie comme axe narratif, sans valeur diagnostique. Ne pas présupposer une réponse attendue.","Une vision, un projet ou une direction intérieure organise mes choix."],
+["ENT02","Sens et valeurs","Qu’est-ce qui vous donne le sentiment d’être pleinement vivant ou utile ?","Sens, contribution, valeurs, énergie.","Certaines activités me donnent le sentiment d’être pleinement vivant(e) ou utile."],
+["ENT03","Sens et valeurs","Vos choix sont-ils alignés avec vos valeurs ou surtout avec les attentes des autres ?","Autonomie, suradaptation, loyauté, contraintes relationnelles. Cotation haute = alignés sur ses valeurs.","Mes choix sont alignés avec mes valeurs plutôt qu’avec les attentes des autres."],
+["ENT04","Sens et valeurs","Quelles injustices vous touchent le plus et comment agissez-vous concrètement ?","Idéalisme, justice, impuissance, militantisme, surcharge.","Certaines injustices me touchent très fort, et j’agis concrètement contre elles."],
+["ENT05","Sens et valeurs","Qu’est-ce qui vous fait douter de votre légitimité ?","Imposteur, estime de soi, dépendance au regard.","Je doute de ma légitimité (je me sens imposteur, pas à ma place)."],
+["ENT06","Sens et valeurs","Continuez-vous à croire en votre vision même quand personne n’y croit ?","Entéléchie (Rocamora, partie 2). Persévérance, autodétermination.","Je continue à croire en ma vision même quand personne ne la partage."],
+["ENT07","Sens et valeurs","Vous sentez-vous très impliqué dans le façonnement de votre destin, motivé à devenir tout ce dont vous êtes capable ?","Entéléchie : force intérieure orientée vers la réalisation. Explorer agency et contraintes réelles.","Je me sens responsable de façonner mon destin et motivé(e) à devenir tout ce dont je suis capable."],
+["ENT08","Sens et valeurs","Cherchez-vous à comprendre le sens de la vie ? Voulez-vous apporter une contribution sensée ?","Quête de sens et d’authenticité (Rocamora, partie 5). Non spécifique.","Je cherche à comprendre le sens de la vie et je veux apporter une contribution qui compte."],
+["ENT09","Sens et valeurs","Face à ce qui est, pensez-vous sans cesse à ce qui pourrait être ? Voulez-vous améliorer le monde ?","Idéalisme (Rocamora, partie 9). Évaluer souplesse et charge émotionnelle.","Face à ce qui est, je pense sans cesse à ce qui pourrait être, et je veux améliorer le monde."],
+["ENT10","Sens et valeurs","L’injustice ou l’immoralité peuvent-elles vous rendre malade ? Vous sacrifiez-vous pour des causes ?","Idéalisme et surcharge. Distinguer idéalisme, impuissance et épuisement.","L’injustice ou l’immoralité peuvent me rendre physiquement malade, et je me sacrifie parfois pour des causes."],
+["ENT11","Sens et valeurs","Êtes-vous particulièrement conscient de ce que vous êtes ? Pratiquez-vous l’introspection ?","Introspection, connaissance de soi (autonomie, Silverman).","Je suis très tourné(e) vers l’introspection et la connaissance de moi-même."],
+["PRO01","Style","Quand vous décrivez une situation, partez-vous plutôt des faits et des étapes, ou des images, analogies, émotions et possibilités ?","Question comparative, sans valeur hiérarchique. Placer le curseur d’après la réponse et des exemples.","","p",null,"Je pars des faits, des étapes et de la logique.","Je pars des images, des analogies, des émotions et des possibilités."],
+["PRO02","Style","Préférez-vous approfondir un sujet à la fois ou passer d’un domaine à l’autre selon les associations ?","Profondeur, multipotentialité, distractibilité.","","p",null,"J’approfondis un seul sujet à la fois.","Je passe d’un domaine à l’autre au fil des associations."],
+["PRO03","Style","Dans un problème complexe, commencez-vous par décomposer, visualiser le système ou suivre une intuition ?","Style de résolution. Demander un exemple professionnel ou quotidien.","","p",null,"Je décompose le problème en étapes.","Je visualise l’ensemble ou je suis mon intuition."],
+["PRO04","Style","Comment vivez-vous le décalage avec les autres ?","Souffrance, indifférence, camouflage, recherche de pairs.","Je me sens décalé(e) par rapport aux autres."],
+["PRO05","Style","Dans quels environnements êtes-vous le plus performant et dans lesquels vous vous effondrez ?","Effet du contexte, stimulation, sécurité, charge sociale.","Mon efficacité dépend fortement de l’environnement : très bonne dans certains, effondrée dans d’autres."],
+["PRO06","Style","Face à une décision, vérifiez-vous méthodiquement ou suivez-vous votre intuition ? L’écoutez-vous ?","Test de Rocamora (intuition). Distinguer intuition, hypothèse, fait vérifié.","","p",null,"Je vérifie et je m’appuie sur des preuves avant de décider.","Je me fie d’abord à mon intuition."],
+["PRO07","Style","Êtes-vous plutôt attentif aux détails pratiques ou à la vision d’ensemble ?","Vision globale ou séquentielle (HPI Talent).","","p",null,"Je m’attache aux détails précis et concrets.","Je vois d’abord l’ensemble, la vision globale."],
+["PRO08","Style","Quand vous expliquez, êtes-vous factuel et démonstratif, ou plutôt imagé, métaphorique, narratif ?","Style d’expression. Observer aussi la pragmatique en entretien.","","p",null,"J’explique de façon factuelle et structurée.","J’explique avec des images, des métaphores, des récits."],
+["PRO09","Style","Histoire d’une cheminée (fin d’entretien) : la personne personnifie-t-elle la cheminée ou reste-t-elle technique ?","Exercice non standardisé de la formation. La cheminée représente la personne. Technique et missions concrètes : tendance laminaire ; personnification, émotions, relations : tendance complexe. Observer aussi la fin du récit (entéléchie).","","p",null,"Récit technique : construction, missions concrètes.","Cheminée personnifiée : émotions, relations, sens.",1],
+["PRO10","Style","Vos pensées partent-elles en arborescence, une idée en appelant dix autres ?","Pensée arborescente : non spécifique, ne prouve pas un HPI ni un THPI.","Mes pensées partent en arborescence : une idée en appelle dix autres, très vite."],
+["REG01","Régulation","Que se passe-t-il si votre travail n’est pas parfait ?","Peur, honte, évitement, correction, souplesse.","Si mon travail n’est pas parfait, je ressens de la peur ou de la honte, ou je l’évite."],
+["REG02","Régulation","Votre exigence vous aide-t-elle davantage qu’elle ne vous bloque ?","Bénéfices, coût, flexibilité. Une cotation haute signifie que l’exigence bloque.","Mon exigence me bloque plus qu’elle ne m’aide."],
+["REG03","Régulation","Vous arrive-t-il de procrastiner parce que vous ne savez pas comment atteindre votre standard ?","Perfectionnisme, TDAH, anxiété, fatigue.","Je procrastine parce que je ne sais pas comment atteindre mon standard."],
+["REG04","Régulation","Vous sentez-vous obligé de jouer un rôle pour être accepté ?","Camouflage, faux-self, identité, relations.","Je me sens obligé(e) de jouer un rôle pour être accepté(e)."],
+["REG05","Régulation","Avez-vous tendance à minimiser vos réussites ou à les attribuer à la chance ?","Imposteur et estime de soi.","Je minimise mes réussites ou je les attribue à la chance."],
+["REG06","Régulation","Comment posez-vous vos limites et vos besoins ?","Autonomie, assertivité, surcharge, dépendance. Une cotation haute signifie une difficulté.","J’ai du mal à poser mes limites et à exprimer mes besoins."],
+["REG07","Régulation","Comment récupérez-vous après une journée dense ?","Sommeil, solitude, mouvement, stimulation, soutien. Une cotation haute signifie un besoin de récupération important.","Après une journée dense, j’ai besoin d’un long temps de récupération."],
+["REG08","Régulation","Craignez-vous énormément l’échec ?","Perfectionnisme (Rocamora, partie 7). Peur de l’échec, évitement.","Je crains énormément l’échec."],
+["REG09","Régulation","Êtes-vous envahi par le doute et l’autocritique ? Vous sentez-vous incapable de rencontrer vos propres standards ?","Exigence, autocritique, honte (Silverman). Distinguer exigence, TOC, anxiété, trauma.","Le doute et l’autocritique m’envahissent ; j’ai le sentiment de ne jamais atteindre mes propres standards."],
+["REG10","Régulation","Vous reproche-t-on des attentes exceptionnelles ou inadéquates envers les autres ?","Exigence envers autrui (Rocamora). Impact relationnel.","On me reproche d’attendre énormément des autres."],
+["REG11","Régulation","Avez-vous besoin d’observer longuement les gens avant de les approcher ? D’un espace vital ?","Introversion (Rocamora, partie 8). L’introversion ne signifie ni anxiété sociale ni TSA.","J’ai besoin d’observer longuement les gens avant de les approcher, et d’un espace vital protégé."],
+["REG12","Régulation","Êtes-vous si difficile à appréhender que même vos proches ne vous connaissent pas vraiment ?","Introversion, masque, caméléon (Lovecky).","Même mes proches ne me connaissent pas vraiment."],
+["TDA01","TDAH","Avant 12 ans, quels exemples documentés montrent une difficulté durable d’attention, d’organisation ou d’impulsivité ?","Critère développemental DSM-5. Demander des exemples et une source tierce.","","s",null,null,null,1],
+["TDA02","TDAH","Ces difficultés apparaissent-elles dans au moins deux contextes ?","Transversalité DSM-5 : maison, école, travail, relations.","","s",null,null,null,1],
+["TDA03","TDAH","Avez-vous des oublis, pertes d’objets, tâches inachevées ou difficultés à estimer le temps ?","Inattention et fonctionnement exécutif.","J’oublie souvent, je perds des objets, je laisse des tâches inachevées ou j’estime mal le temps."],
+["TDA04","TDAH","Avez-vous une agitation interne, une impatience, des interruptions ou une impulsivité fréquente ?","Hyperactivité-impulsivité, agitation interne.","J’ai une agitation intérieure, de l’impatience, ou je coupe la parole."],
+["TDA05","TDAH","Vos difficultés diminuent-elles avec la nouveauté, l’urgence ou un sujet passionnant ?","Variabilité attentionnelle et compensation. Le haut potentiel peut masquer certaines difficultés.","Mes difficultés d’attention diminuent beaucoup avec la nouveauté, l’urgence ou un sujet passionnant."],
+["TDA06","TDAH","Vous laissez-vous facilement distraire par les stimuli extérieurs ? Faites-vous des étourderies ?","DSM-5 inattention : distractibilité, fautes d’étourderie.","Je suis facilement distrait(e) par ce qui m’entoure et je fais des étourderies."],
+["TDA07","TDAH","Évitez-vous ou faites-vous à contrecœur les tâches qui demandent un effort mental soutenu ?","DSM-5 inattention. Distinguer ennui, anxiété et perfectionnisme.","J’évite ou je fais à contrecœur les tâches qui demandent un effort mental soutenu et peu stimulant."],
+["TDA08","TDAH","Semblez-vous ailleurs quand on vous parle ? Avez-vous du mal à suivre les consignes jusqu’au bout ?","DSM-5 inattention.","On me dit que je n’écoute pas, ou que je semble ailleurs quand on me parle."],
+["TDA09","TDAH","Avez-vous le sentiment d’être « trop » intense, instable ou immature émotionnellement ?","Formation, module 2 : intensité émotionnelle perçue dans le TDAH, moins visible à l’âge adulte.","J’ai le sentiment d’être « trop » intense ou instable émotionnellement."],
+["TSA01","TSA","Depuis l’enfance, comment compreniez-vous les règles implicites, les sous-entendus et le tour de parole ?","Communication sociale et pragmatique. Ne pas conclure à partir d’un seul trait.","Depuis l’enfance, les règles implicites, les sous-entendus et le tour de parole ne sont pas évidents pour moi."],
+["TSA02","TSA","Avez-vous besoin de préparer, répéter ou contrôler les interactions sociales ?","Camouflage et stratégies sociales.","Je prépare, je répète ou je contrôle mes interactions sociales."],
+["TSA03","TSA","Comment réagissez-vous aux changements imprévus, transitions et incertitudes ?","Besoin d’immuabilité et flexibilité.","Les changements imprévus, les transitions et l’incertitude me déstabilisent beaucoup."],
+["TSA04","TSA","Avez-vous des intérêts très intenses, des routines ou des gestes de régulation importants ?","Intérêts restreints, répétitions, autorégulation.","J’ai des intérêts très intenses, des routines ou des gestes de régulation importants pour moi."],
+["TSA05","TSA","Le camouflage social vous coûte-t-il après coup ?","Fatigue, mutisme, irritabilité, effondrement.","Après avoir « fait comme il faut » en société, je suis épuisé(e), irritable ou muet(te)."],
+["TSA06","TSA","Avez-vous du mal à interpréter le non-verbal (regard, gestes, ton) et à ajuster votre comportement au contexte ?","DSM-5 critère A : comportements non verbaux, ajustement au contexte.","J’ai du mal à lire ou à ajuster le non-verbal (regard, gestes, ton) selon le contexte."],
+["TSA07","TSA","Avez-vous besoin d’un « décodeur social » pour comprendre les situations avec les autres ?","Formation, module 2 : double exceptionnalité, difficultés sociales plus grandes.","J’aurais besoin d’un « décodeur social » pour comprendre les situations avec les autres."],
+["TSA08","TSA","Ne vous sentez-vous à l’aise dans aucune des deux « familles » (neurotypiques et hauts potentiels) ?","Formation, module 2 : sentiment de décalage plus grand en cas de double exceptionnalité.","Je ne me sens à l’aise dans aucun groupe, pas même parmi les personnes qui me ressemblent."],
+["COM01","Comorbidités","Votre humeur, votre sommeil ou votre énergie ont-ils connu des épisodes nettement différents ?","Anxiété, dépression, troubles de l’humeur. Distinguer trait stable et épisode.","Mon humeur, mon sommeil ou mon énergie ont connu des périodes nettement différentes (très bas, ou très haut et accéléré)."],
+["COM02","Comorbidités","Avez-vous vécu des événements traumatiques ou une période de stress chronique influençant votre sensibilité ?","Hypervigilance, dissociation, évitement, déclencheurs.","J’ai vécu des événements traumatiques ou une longue période de stress qui ont influencé ma sensibilité."],
+["COM03","Comorbidités","Existe-t-il une histoire de difficultés de lecture, orthographe, calcul, coordination ou langage ?","DYS, langage, aménagements.","J’ai eu des difficultés de lecture, d’orthographe, de calcul, de coordination ou de langage."],
+["COM04","Comorbidités","Existe-t-il une douleur chronique, des migraines, une maladie, un traitement ou une consommation influençant vos performances ?","Facteurs somatiques et pharmacologiques.","Une douleur chronique, des migraines, une maladie, un traitement ou une consommation influencent mes performances."],
+["COM05","Comorbidités","Éprouvez-vous des craintes ou une anxiété très élevées, au point de vous demander si vous êtes dépressif ?","Différentiel anxiété et dépression (Rocamora, émotionnel). Trait stable ou épisode.","J’éprouve de l’anxiété ou des craintes très fortes, au point de me demander si je ne suis pas dépressif(ve)."],
+["COM06","Comorbidités","Dormez-vous mal ? Vous couchez-vous tard ?","Sommeil : insomnie, rumination nocturne (adulte surdoué, Bost).","Je me couche tard ou je dors mal (insomnies, esprit qui ne s’arrête pas)."],
+["COM07","Comorbidités","Y a-t-il eu des périodes de dépendance (alcool, drogues, autres) ?","Addictions. Priorité clinique si présentes.","J’ai eu ou j’ai une dépendance (alcool, drogues, autres)."],
+["CTX06","Contexte","Comment vous sentez-vous face à ces questions ? Quel est votre niveau de stress à la fin ?","Comparer avec le stress du début. Noter le ressenti sans en tirer de critère diagnostique.","Comment vous êtes-vous senti(e) en répondant à ces questions ?","n"],
+["COG17", "Cognition", "Diriez-vous que vos pensées sont souvent trop divergentes ?", "Test de Rocamora (partie 6). Distinguer pensée divergente créative, dispersion, rumination et TDAH.", "Mes pensées partent souvent dans plusieurs directions à la fois, au point de me disperser."],
+["COG18", "Cognition", "Avez-vous une grande intuition ? Et si oui, l’écoutez-vous ?", "Test de Rocamora (partie 6). Demander des exemples où l’intuition s’est révélée juste ou fausse.", "J’ai une grande intuition, et je l’écoute."],
+["COG19", "Cognition", "Vous faites-vous rapidement une opinion sur les choses ou les personnes ?", "Test de Rocamora (partie 6). Rapidité de jugement : demander la révisabilité de l’opinion.", "Je me fais rapidement une opinion sur les situations ou les personnes."],
+["COG20", "Cognition", "Vous a-t-on dit que vous aviez de multiples talents ?", "Test de Rocamora (partie 6). Talents rapportés par des tiers : domaines et niveau réel.", "On m’a souvent dit que j’avais de multiples talents."],
+["ENT12", "Sens et valeurs", "Diriez-vous que votre comportement traduit toujours une orientation vers un but précis ?", "Test de Rocamora (partie 1). Entéléchie : but, direction. Évaluer la souplesse et la pression.", "Mon comportement est presque toujours orienté vers un but précis."],
+["ENT13", "Sens et valeurs", "Malgré les critiques, les autres sont-ils attirés par votre vision et désirent-ils y participer ?", "Test de Rocamora (partie 1). Leadership, adhésion des autres à la vision. Demander un exemple.", "Malgré les critiques, d’autres sont attirés par ma vision et veulent y participer."],
+["ENT14", "Sens et valeurs", "Aimez-vous les expériences liées au psychisme, aux idées métaphysiques, mystiques ou spirituelles ?", "Test de Rocamora (parties 6 et 7). Intérêt spirituel ou existentiel. Non spécifique : ne prouve rien seul.", "Les expériences psychiques, métaphysiques, mystiques ou spirituelles m’attirent, ou m’ont attiré(e)."],
+["ENT15", "Sens et valeurs", "Êtes-vous intéressé par la mort et les possibilités d’une expérience post-mortem ?", "Test de Rocamora (partie 7). Distinguer curiosité existentielle et idées suicidaires : en cas de doute, reprendre SEC02.", "Les grandes questions sur la mort et sur ce qu’il y a après m’intéressent, comme sujet de curiosité ou de réflexion."],
+["ENT16", "Sens et valeurs", "Avez-vous déjà fait l’expérience d’une transformation intrapsychique ?", "Test de Rocamora (partie 7). Désintégration positive (Dąbrowski) : crise de sens, remaniement. Demander un exemple et le contexte.", "J’ai vécu une transformation profonde de ma façon de me voir ou de voir le monde."],
+["ENT17", "Sens et valeurs", "Montrez-vous un haut niveau de responsabilité et d’intégrité morale dans votre vie de tous les jours ?", "Test de Rocamora (partie 9). Éthique au quotidien. Évaluer rigidité et retentissement.", "Je tiens à un haut niveau de responsabilité et d’intégrité dans ma vie de tous les jours."],
+["ENT18", "Sens et valeurs", "Essayez-vous de comprendre la nature ou le sens de la vie ? Avez-vous beaucoup lu ou pratiqué une méthode pour cela ?", "Test de Rocamora (partie 7). Quête de sens : noter lectures, pratiques, thérapies, spiritualité.", "Qu’ai-je lu ou pratiqué pour comprendre le sens de ma vie (lectures, thérapies, spiritualité, autres) ?", "n"],
+["REG13", "Régulation", "Avez-vous peur d’en apprendre plus sur vous ?", "Test de Rocamora (partie 8). Peur de la connaissance de soi, protection, évitement.", "J’ai peur d’en apprendre davantage sur moi."],
+["REG14", "Régulation", "Êtes-vous déterminé à faire de votre mieux à tout prix, poussé à vous réaliser à la perfection ?", "Test de Rocamora (partie 8). Perfectionnisme comme moteur. Évaluer le coût (fatigue, burn-out).", "Je suis déterminé(e) à faire de mon mieux à tout prix, et poussé(e) à me réaliser de façon parfaite."],
+["REG15", "Régulation", "Votre perfectionnisme est-il plutôt une force ou un handicap dans votre vie ?", "Test de Rocamora (partie 8). Demander des exemples dans les deux sens.", "Mon perfectionnisme est-il plutôt une force ou un handicap ? Donnez un exemple dans chaque sens.", "n"],
+["REG16", "Régulation", "Avez-vous besoin d’un espace vital ? Comment le mettez-vous en place ?", "Test de Rocamora (partie 8). Besoin d’espace : stratégies, limites posées, coût relationnel.", "De quel espace vital ai-je besoin, et comment est-ce que je le mets en place ?", "n"],
+["EMO06", "Émotionnel", "Savez-vous vous protéger de l’empathie ou de la compassion que vous ressentez pour les autres ? Comment ?", "Test de Rocamora (partie 4). Stratégies de protection émotionnelle : efficaces, coûteuses ou absentes.", "Comment est-ce que je me protège de l’empathie ou de la compassion que je ressens pour les autres ?", "n"],
+["SEN12", "Sensoriel", "Quand vous vous souvenez d’une expérience, quels aspects sensoriels reviennent ? Donnez des exemples précis.", "Test de Rocamora (partie 3). Mémoire sensorielle : canal dominant et exemples.", "Quand je repense à une expérience, quels aspects sensoriels me reviennent (odeurs, sons, lumières, goûts, textures) ? Un exemple précis.", "n"],
+["PRO11", "Style", "Préférez-vous la profondeur, en vous concentrant sur une activité à la fois, ou la variété ?", "Test de Rocamora (partie 7). Profondeur ou variété : distinguer multipotentialité, dispersion et TDAH.", "", "p", null, "Je préfère la profondeur : une activité ou un sujet à la fois, jusqu’au bout.", "Je préfère la variété : plusieurs activités ou sujets en parallèle."]
+];
+var NOTES_ONLY={},POLE_IDS={},NOPAT={},QI={};
+Q.forEach(function(q){QI[q[0]]=q;if(q[5]==="n")NOTES_ONLY[q[0]]=1;if(q[5]==="p")POLE_IDS[q[0]]=1;if(q[9]===1)NOPAT[q[0]]=1});
+
+/* ===== Fonctions partagées ===== */
+function enc(o){return "DOUANCE1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function dec(t){t=String(t||"");var i=t.indexOf("DOUANCE1:");if(i<0)throw new Error("format");var b=t.slice(i+9).replace(/[^A-Za-z0-9+\/=]/g,"");return JSON.parse(decodeURIComponent(escape(atob(b))))}
+function radarSvg(items){
+  var cx=190,cy=165,R=105,n=items.length,i,s="";
+  function pt(k,r){var a=-Math.PI/2+2*Math.PI*k/n;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]}
+  for(var ring=1;ring<=3;ring++){var p=[];for(i=0;i<n;i++){var q=pt(i,R*ring/3);p.push(q[0].toFixed(1)+","+q[1].toFixed(1))}s+='<polygon points="'+p.join(" ")+'" fill="none" stroke="var(--line)" stroke-width="1"/>'}
+  for(i=0;i<n;i++){var e=pt(i,R);s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+e[0].toFixed(1)+'" y2="'+e[1].toFixed(1)+'" stroke="var(--line)" stroke-width="1"/>'}
+  var dp=[];items.forEach(function(it,k){var v=it.v==null?0:Math.max(0,Math.min(3,it.v));var q=pt(k,R*v/3);dp.push(q[0].toFixed(1)+","+q[1].toFixed(1))});
+  s+='<polygon points="'+dp.join(" ")+'" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/>';
+  items.forEach(function(it,k){
+    if(it.v!=null){var q=pt(k,R*Math.min(3,it.v)/3);s+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="4" fill="var(--accent)"/>'}
+    var l=pt(k,R+16),anc=l[0]<cx-8?"end":(l[0]>cx+8?"start":"middle"),dy=l[1]<cy-R+4?-2:(l[1]>cy+R-8?14:5);
+    s+='<text x="'+l[0].toFixed(1)+'" y="'+(l[1]+dy).toFixed(1)+'" text-anchor="'+anc+'" font-size="13" font-weight="600" fill="var(--ink)">'+it.label+'</text>';
+    s+='<text x="'+l[0].toFixed(1)+'" y="'+(l[1]+dy+14).toFixed(1)+'" text-anchor="'+anc+'" font-size="12" fill="var(--muted)">'+(it.v==null?"–":it.v.toFixed(1).replace(".",","))+' / 3</text>';
+  });
+  s+='<text x="'+(cx+4)+'" y="'+(cy-R/3+11)+'" font-size="10" fill="var(--muted)">1</text><text x="'+(cx+4)+'" y="'+(cy-2*R/3+11)+'" font-size="10" fill="var(--muted)">2</text><text x="'+(cx+4)+'" y="'+(cy-R+11)+'" font-size="10" fill="var(--muted)">3</text>';
+  return '<svg viewBox="0 0 380 350" role="img" aria-label="Graphique en radar des cinq hyperstimulabilités" style="width:100%;max-width:440px;height:auto;display:block;margin:0 auto">'+s+'</svg>';
+}
+function poleSliderHtml(val,lo,hi){
+  var pos=Math.max(0,Math.min(100,(val+1)/2*100));
+  return '<div class="pslide"><div class="pends"><span>'+lo+'</span><span>'+hi+'</span></div><div class="ptrack" role="img" aria-label="Position entre les deux pôles"><i style="left:'+pos+'%"></i></div></div>';
+}
+
+/* ===== Récap HPI et besoins fondamentaux (partagé) ===== */
+var CARAC=[["rapid", "Apprentissage et compréhension rapides", "Vous comprenez et retenez vite ce qui vous intéresse, parfois avant de pouvoir expliquer comment.", ["COG01", "COG04", "COG10", "COG11", "DEV02"]], ["arbo", "Pensée en arborescence et vision globale", "Une idée en appelle dix autres, vous voyez l’ensemble, les liens et les conséquences.", ["PRO10", "COG06", "COG12", "COG14"]], ["cur", "Curiosité et intérêts multiples", "Vous cherchez à comprendre en profondeur et vous touchez à beaucoup de domaines.", ["INT07", "INT02", "INT04", "COG16", "COG20", "COG08"]], ["conc", "Concentration intense sur ce qui passionne", "Une attention très profonde sur ce qui vous intéresse, bien plus faible quand l’intérêt manque.", ["COG03", "DEV01"]], ["multi", "Plusieurs choses à la fois", "Vous suivez plusieurs conversations, tâches ou idées en parallèle.", ["COG13", "COG12"]], ["sens", "Sensibilité sensorielle", "Vos sens captent davantage de détails, avec plaisir ou avec gêne.", ["SEN01", "SEN02", "SEN07", "SEN11"]], ["emo", "Intensité émotionnelle et empathie", "Des émotions vives et profondes, et une forte résonance avec celles des autres.", ["SEN03", "EMO01", "EMO03", "SEN06", "EMO05", "SEN05"]], ["ener", "Énergie et intensité", "Beaucoup d’énergie, un besoin de bouger, de faire, de parler vite.", ["PSY01", "PSY02", "PSY03", "PSY06"]], ["ima", "Imagination, créativité et humour", "Images mentales, métaphores, scénarios, humour parfois incompris.", ["IMA01", "IMA02", "IMA03", "IMA04", "IMA05", "IMA06"]], ["vals", "Valeurs, justice et idéalisme", "Un fort sens de la justice, de l’éthique et de ce qui pourrait être mieux.", ["ENT04", "ENT09", "ENT10", "ENT17", "ENT03"]], ["vision", "Quête de sens et vision", "Une direction intérieure, le besoin que ce que vous faites compte.", ["ENT01", "ENT02", "ENT06", "ENT07", "ENT08", "ENT12", "ENT13"]], ["perf", "Perfectionnisme et grande lucidité", "Une exigence élevée et une conscience aiguë de ses propres limites, qui peut nourrir le doute.", ["REG01", "REG02", "REG08", "REG09", "REG14", "REG10"]], ["indep", "Pensée indépendante et esprit critique", "Vous questionnez volontiers, y compris l’autorité non justifiée, et pensez par vous-même.", ["COG15", "INT01", "INT03", "COG07", "COG09"]], ["intui", "Intuition et jugement rapide", "Vous ressentez vite les situations et vous vous faites vite une opinion.", ["COG18", "COG19", "COG01"]], ["intro", "Introspection et conscience de soi", "Vous vous observez, vous nommez finement ce que vous ressentez et vous vous questionnez sur vous-même.", ["ENT11", "EMO02", "EMO04", "ENT16"]], ["deco", "Sentiment de décalage", "L’impression de ne pas être comme les autres, ou de ne pas être vraiment connu(e).", ["DEV03", "DEV05", "PRO04", "REG12"]]];
+var NEEDS=[["stim", "Stimulation intellectuelle et complexité", ["INT01", "INT02", "INT04", "INT05", "INT06", "INT07", "COG16"], 0, "Un cerveau qui traite beaucoup d’informations a besoin de matière à penser. Sans défi, l’ennui, l’agacement ou le sentiment de tourner à vide peuvent s’installer.", ["Réservez chaque semaine un temps pour un sujet qui vous passionne.", "Cherchez des tâches ou des projets qui comportent un vrai défi.", "Entourez-vous de personnes avec qui approfondir et débattre."], "Ennui, procrastination, sentiment de stagner."], ["sens", "Sens et cohérence", ["ENT01", "ENT02", "ENT06", "ENT07", "ENT08", "ENT12", "ENT03"], 0, "Ce que vous faites compte surtout s’il a du sens. Quand une activité paraît vide ou contraire à vos valeurs, l’énergie chute vite.", ["Écrivez en une phrase ce qui donne du sens à votre vie en ce moment.", "Pour chaque grand choix, demandez-vous : est-ce aligné avec mes valeurs ?", "Mettez au moins une activité porteuse de sens, même petite, dans votre semaine."], "Démotivation, sentiment de passer à côté de sa vie."], ["compr", "Comprendre avant d’agir", ["COG02", "COG05", "COG07"], 0, "Vous apprenez mieux quand vous voyez le système d’ensemble et le pourquoi. Des consignes sans explication peuvent bloquer ou irriter.", ["Demandez le but et le contexte avant de commencer.", "Faites-vous d’abord une carte d’ensemble (schéma, carte mentale), puis les détails.", "Autorisez-vous à poser vos « pourquoi » sans vous excuser."], "Blocage face aux consignes floues ou arbitraires."], ["mouv", "Mouvement et décharge d’énergie", ["PSY01", "PSY02", "PSY03", "PSY07"], 0, "Beaucoup d’énergie a besoin d’une sortie. Sans elle, elle se transforme en agitation, en impatience ou en tension.", ["Programmez du mouvement chaque jour, même 10 minutes.", "Bougez avant les moments de tension plutôt qu’après.", "Autorisez les gestes qui aident à penser (marcher, griffonner)."], "Agitation, impatience, irritabilité."], ["calme", "Calme, récupération et environnement adapté", ["SEN01", "SEN07", "SEN04", "REG07"], 0, "Si vos sens et votre système nerveux captent beaucoup, la journée coûte plus d’énergie. La récupération n’est pas un luxe : c’est une condition pour bien fonctionner.", ["Prévoyez un sas de décompression après les journées denses.", "Aménagez ce que vous pouvez (casque, lumière douce, pauses).", "Planifiez le repos avant d’être épuisé(e)."], "Irritabilité, fatigue inhabituelle, repli."], ["secemo", "Sécurité émotionnelle", ["SEN03", "EMO01", "EMO03", "SEN06", "EMO05"], 0, "Des émotions vives demandent un cadre où elles peuvent exister sans être jugées ni minimisées.", ["Identifiez une ou deux personnes avec qui vous pouvez tout dire.", "Nommez vos émotions avec précision (à l’écrit ou à voix haute).", "Gardez une marge avant de répondre à chaud."], "Débordements, pleurs, colère ou coupure émotionnelle."], ["auth", "Authenticité et être compris(e)", ["REG04", "REG12", "DEV03", "DEV05", "PRO04"], 0, "Se sentir décalé(e) ou devoir jouer un rôle coûte beaucoup d’énergie. Être vu(e) tel(le) que l’on est apaise.", ["Choisissez une personne sûre et montrez-lui un peu plus de ce que vous pensez vraiment.", "Cherchez des lieux ou des groupes où votre manière d’être est comprise.", "Repérez les situations où vous jouez un rôle et ce qu’elles vous coûtent."], "Solitude, épuisement après les contacts, impression de ne pas être connu(e)."], ["auto", "Autonomie et liberté de penser", ["COG15", "COG07", "INT01", "INT03", "ENT07"], 0, "Vos pensées sont souvent indépendantes. Un cadre trop rigide ou une autorité non justifiée peut vous bloquer.", ["Cherchez des marges de manœuvre dans vos tâches, au moins sur le « comment ».", "Discutez les règles que vous ne comprenez pas plutôt que de les subir.", "Protégez des temps où vous décidez de votre organisation."], "Frustration face au contrôle ou aux procédures imposées."], ["creer", "Créer et exprimer", ["IMA01", "IMA02", "IMA03", "IMA05", "IMA06", "SEN05"], 0, "L’imagination et la sensibilité aux images, aux mots et à la beauté demandent un canal d’expression.", ["Tenez un carnet ou un support où déposer idées et images.", "Faites un petit geste créatif par semaine (écrire, dessiner, jouer, cuisiner).", "Donnez une suite concrète à une idée par mois."], "Sentiment d’étouffer, idées qui tournent en boucle."], ["droit", "Droit à l’imperfection et reconnaissance", ["REG01", "REG02", "REG03", "REG08", "REG09", "REG14", "ENT05", "REG05"], 0, "Une forte exigence et une grande lucidité sur ses propres limites alimentent le doute. Vous avez besoin de vous autoriser le « assez bien » et d’être reconnu(e) pour ce que vous faites.", ["Visez « assez bien » sur une tâche par jour.", "Notez chaque semaine trois réussites et ce qui les a rendues possibles.", "Parlez-vous comme vous parleriez à un(e) ami(e)."], "Procrastination, autocritique, évitement par peur d’échouer."], ["just", "Justice et éthique", ["ENT04", "ENT09", "ENT10", "ENT17"], 0, "Vous êtes touché(e) par l’injustice et l’incohérence, pour vous comme pour les autres. Il faut pouvoir agir sans vous épuiser.", ["Choisissez une cause ou une action concrète plutôt que de porter tout le monde.", "Distinguez ce que vous pouvez changer de ce que vous ne pouvez pas.", "Parlez de ce qui vous indigne avant que cela ne vous ronge."], "Indignation qui épuise, sacrifice de soi."], ["espace", "Solitude et espace protégé", ["REG11", "SEN04", "REG07"], 0, "Observer, réfléchir et récupérer demandent du temps seul(e). Ce n’est ni un rejet des autres ni un manque de sociabilité.", ["Bloquez des temps seul(e) dans votre agenda.", "Dites à vos proches : « J’ai besoin de temps pour moi, ça ne vient pas de toi ».", "Aménagez un coin à vous dans votre lieu de vie ou de travail."], "Repli, irritabilité quand on est trop sollicité(e)."], ["limit", "Poser des limites", ["REG06", "EMO05", "SEN06"], 0, "Quand on ressent très fort les besoins des autres, il est difficile de dire non et de se protéger.", ["Entraînez-vous au non en trois temps : reconnaître, dire non, proposer si vous le souhaitez.", "Laissez-vous un délai avant de répondre à une demande.", "Repérez qui vous demande beaucoup et ce que cela vous coûte."], "Oui à tout, puis épuisement."], ["nouv", "Nouveauté et variété", ["COG16", "SEN10", "SEN08", "COG20", "INT02"], 0, "Votre curiosité et vos nombreux intérêts demandent de la nouveauté. La routine pure peut vous éteindre.", ["Variez au moins un élément de votre semaine (lieu, trajet, activité).", "Gardez une liste d’envies et testez-en une par mois.", "Gardez des routines minimales pour les bases (sommeil, repas) afin de libérer de la place pour la nouveauté."], "Lassitude, sensation de tourner en rond."], ["sommeil", "Sommeil et récupération nocturne", ["COM06"], 0, "Un esprit actif ou une grande sensibilité peuvent perturber le sommeil, et le manque de sommeil amplifie toutes les intensités.", ["Gardez des horaires réguliers.", "Prévoyez un rituel d’endormissement sans écran (respiration, lecture).", "Notez vos pensées avant de dormir pour les poser."], "Insomnies, esprit qui ne s’arrête pas."], ["cadre", "Cadre et clarté", [], -1, "Votre façon de penser est plutôt séquentielle : un cadre clair, des étapes et des consignes précises vous rassurent et vous rendent efficace.", ["Demandez le but, les contraintes et les étapes.", "Découpez vos projets en étapes écrites.", "Demandez à être prévenu(e) à l’avance des changements."], "Inconfort face à l’incertitude."], ["liberte", "Liberté de raisonner", [], 1, "Votre façon de penser est plutôt intuitive et globale : vous arrivez à la réponse avant les étapes. Vous avez besoin qu’on vous laisse le temps de chercher et d’expliquer.", ["Notez vos idées au fil de l’eau (notes vocales, carte mentale).", "Reconstruisez le chemin de votre raisonnement quand quelqu’un en a besoin.", "Cherchez des interlocuteurs qui acceptent les raccourcis."], "Fatigue à devoir tout justifier."]];
+function recapProfile(m,pv){
+  var C=CARAC.map(function(c){return {k:c[0],t:c[1],d:c[2],ids:c[3],v:m(c[3])}});
+  var N=[];
+  NEEDS.forEach(function(n){
+    var v=null;
+    if(n[3]){if(pv!=null&&((n[3]<0&&pv<=-0.35)||(n[3]>0&&pv>=0.35)))v=2}
+    else v=m(n[2]);
+    if(v!=null&&v>=1.5)N.push({k:n[0],t:n[1],ids:n[2],v:v,why:n[4],how:n[5],alert:n[6]});
+  });
+  N.sort(function(a,b){return b.v-a.v});
+  var on=C.filter(function(c){return c.v!=null&&c.v>=1.5}).length;
+  return {carac:C,needs:N,on:on,tot:C.length,rated:C.filter(function(c){return c.v!=null}).length};
+}
+function recapWord(v){return v==null?"non évalué":(v>=2.2?"très présent":(v>=1.5?"présent":"peu présent"))}
+function recapSentence(r){
+  if(r.rated<6)return "Pas assez de réponses pour dresser un portrait fiable.";
+  var s=r.on+" caractéristique"+(r.on>1?"s":"")+" sur "+r.tot+" ressortent nettement dans les réponses. ";
+  if(r.on>=9)s+="C’est beaucoup : ce portrait est cohérent avec un fonctionnement de type haut potentiel.";
+  else if(r.on>=5)s+="Cela évoque plusieurs traits décrits chez les adultes à haut potentiel, sans qu’on puisse conclure.";
+  else s+="Peu de traits ressortent : ces réponses ne suffisent pas à évoquer ce fonctionnement, ce qui n’enlève rien à ce que vous vivez.";
+  return s;
+}
+function recapCaracHtml(r,esc){
+  var on=r.carac.filter(function(c){return c.v!=null&&c.v>=1.5}).sort(function(a,b){return b.v-a.v});
+  var off=r.carac.filter(function(c){return !(c.v!=null&&c.v>=1.5)});
+  var card=function(c,hi){return '<div class="rc'+(hi?' on':'')+'"><span class="lv">'+recapWord(c.v)+(c.v!=null?' · '+c.v.toFixed(1).replace(".",",")+' / 3':'')+'</span><h4>'+c.t+'</h4><p>'+c.d+'</p><div class="tr"><i style="width:'+Math.max(0,Math.min(100,(c.v||0)/3*100))+'%"></i></div></div>'};
+  var h='<div class="rc-grid">'+(on.length?on.map(function(c){return card(c,1)}).join(""):'<p>Aucune caractéristique ne dépasse nettement le repère de 1,5.</p>')+'</div>';
+  if(off.length)h+='<details class="rc-more"><summary>Moins marquées dans les réponses ('+off.length+')</summary><div class="rc-grid">'+off.map(function(c){return card(c,0)}).join("")+'</div></details>';
+  return h;
+}
+function recapNeedsHtml(r,max){
+  var N=max?r.needs.slice(0,max):r.needs;
+  if(!N.length)return '<p>Aucun besoin ne ressort nettement. Avec davantage de réponses, ce récap sera plus précis.</p>';
+  return '<div class="nd-list">'+N.map(function(n,i){return '<details class="nd"'+(i<2?' open':'')+'><summary>'+n.t+' <span class="lv">'+recapWord(n.v)+'</span></summary><p>'+n.why+'</p><ul class="tips">'+n.how.map(function(z){return '<li>'+z+'</li>'}).join("")+'</ul><p class="keep"><b>Si ce besoin n’est pas comblé :</b> '+n.alert+'</p></details>'}).join("")+'</div>';
+}
+function recapText(r){
+  var on=r.carac.filter(function(c){return c.v!=null&&c.v>=1.5}).sort(function(a,b){return b.v-a.v});
+  var L=["Caractéristiques de fonctionnement ressortant (score moyen ≥ 1,5 sur 3) : "+(on.length?on.map(function(c){return c.t.toLowerCase()+" ("+c.v.toFixed(1).replace(".",",")+")"}).join(" ; "):"aucune")+".",
+         "Besoins fondamentaux probables : "+(r.needs.length?r.needs.map(function(n){return n.t.toLowerCase()}).join(" ; "):"non déterminés")+"."];
+  return L;
+}
+
+
+var KEY="douance-patient-v1";
+var PAGES=[
+ {t:"Où en êtes-vous en ce moment ?",i:"Quelques repères sur votre état actuel. Prenez le temps qu’il faut.",d:["Contexte","Sécurité"]},
+ {t:"Enfance et parcours",i:"Pensez à votre enfance et à votre scolarité. Répondez d’après vos souvenirs ou ce que votre entourage vous en a dit.",d:["Développement"]},
+ {t:"Comprendre et apprendre",i:"Votre façon de comprendre, de retenir et de vous concentrer.",d:["Cognition"]},
+ {t:"Curiosité et imagination",i:"Votre rapport aux idées, aux images et aux histoires.",d:["Intellectuel","Imaginatif"]},
+ {t:"Énergie et corps",i:"Votre énergie, votre besoin de mouvement, votre rythme.",d:["Psychomoteur"]},
+ {t:"Sensibilité et émotions",i:"Vos sens, vos émotions, votre manière de réagir à ce qui vous entoure.",d:["Sensoriel","Émotionnel"]},
+ {t:"Façon de penser",i:"Pour chaque ligne, placez-vous entre les deux façons de faire. Il n’y a pas de meilleure position : la plupart des gens bougent selon les situations.",d:["Style"]},
+ {t:"Valeurs et élan intérieur",i:"Ce qui vous pousse, ce qui compte pour vous.",d:["Sens et valeurs"]},
+ {t:"Exigence, rôle et récupération",i:"Votre rapport à l’exigence, aux autres et au repos.",d:["Régulation"]},
+ {t:"Attention et relations",i:"Votre attention au quotidien et votre manière d’aborder les autres.",d:["TDAH","TSA"]},
+ {t:"Santé et vécu",i:"Quelques éléments sur votre santé et votre histoire. Répondez seulement à ce que vous souhaitez partager.",d:["Comorbidités"]}
+];
+var LABELS=["Pas du tout","Un peu","Plutôt","Tout à fait"];
+var HYPEX={
+ psy:"Besoin de bouger, énergie, difficulté à ralentir, parole rapide.",
+ sen:"Sons, lumières, odeurs, textures, plaisir des sens, souvenirs sensoriels.",
+ emo:"Intensité des émotions, attachements, empathie.",
+ int:"Curiosité, besoin de comprendre et de remettre en question.",
+ ima:"Images, métaphores, humour, scénarios, imagination."
+};
+function fresh(){return {s:0,ok:false,i:{nom:"",motif:"",decl:"",fam:"",st0:null,st1:null,feel:"",story:""},a:{},p:{},n:{},w:{},wt:"",wd:"",d:{},j:[]}}
+var P=fresh();
+try{var raw=localStorage.getItem(KEY);if(raw){var pp=JSON.parse(raw);if(pp&&pp.a)P=Object.assign(fresh(),pp);P.i=Object.assign(fresh().i,P.i||{})}}catch(e){}
+var saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}},250)}
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function avg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
+function f1(n){return n==null?"–":n.toFixed(1).replace(".",",")}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on")},1900)}
+function today(){return new Date().toISOString().slice(0,10)}
+
+/* items répondables par le patient */
+var ASK=Q.filter(function(q){return !NOPAT[q[0]]&&!NOTES_ONLY[q[0]]});
+function answered(id){return POLE_IDS[id]?typeof P.p[id]==="number":(P.a[id]&&typeof P.a[id].s==="number")}
+function nAnswered(){return ASK.filter(function(q){return answered(q[0])}).length}
+function pageItems(pg){return ASK.filter(function(q){return pg.d.indexOf(q[1])>=0})}
+var LAST=PAGES.length+1,RES=PAGES.length+2;
+
+function safetyOn(){var a=P.a.SEC02,b=P.a.SEC01;return !!((a&&a.s>=1)||(b&&b.s>=2))}
+function sosHtml(){
+  return '<div class="note alert sos" role="alert"><b>Vous n’avez pas à rester seul(e) avec cela.</b> En France, le 3114 est le numéro national de prévention du suicide : gratuit, joignable 24h/24 et 7j/7. En cas de danger immédiat, appelez le 15 ou le 112. Parlez-en aussi à votre thérapeute dès que possible, sans attendre la prochaine séance.</div>';
+}
+function updateChrome(){
+  var n=nAnswered(),tot=ASK.length;
+  $("progFill").style.width=Math.round(n/tot*100)+"%";
+  $("stepTxt").textContent=P.s===0?"Accueil":(P.s<=PAGES.length?"Partie "+P.s+"/"+PAGES.length:(P.s===LAST?"Dernière étape":"Vos graphiques"))+" · "+n+"/"+tot+" réponses";
+  var on=safetyOn();$("sosSlot").innerHTML=on?sosHtml():"";
+  if(on&&!updateChrome._on){try{$("sosSlot").scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}}
+  updateChrome._on=on;updateNudge();
+}
+
+/* ---------- Rendu ---------- */
+function stressBtns(key){
+  var v=P.i[key],b="";for(var k=0;k<=10;k++)b+='<button type="button" data-st="'+key+':'+k+'" aria-pressed="'+(v===k)+'">'+k+'</button>';
+  return '<div class="stress" role="group">'+b+'</div>';
+}
+function renderWelcome(){
+  $("view").innerHTML=
+  '<section class="card stack"><p class="eyebrow">Exploration du fonctionnement</p><h1 class="hero">Mieux comprendre comment vous fonctionnez</h1>'
+  +'<p>Ce questionnaire décrit votre façon de penser, de ressentir et de réagir : vos intensités, votre sensibilité, votre rythme. À la fin, vous obtenez des graphiques pour vous aider à mettre des mots sur votre fonctionnement, puis un code à transmettre à votre thérapeute.</p>'
+  +'<div class="note"><b>Ce que ce n’est pas.</b> Ce n’est ni un test d’intelligence, ni un diagnostic. Il n’est pas validé scientifiquement. Les graphiques sont des repères à discuter avec votre thérapeute, qui reste seul à pouvoir les interpréter avec vous.</div>'
+  +'<div class="note ex-note"><b>Les exemples comptent plus que les chiffres.</b> Quand vous répondez « Plutôt » ou « Tout à fait », racontez une situation vécue : quand, où, avec qui, ce qui s’est passé. Une ou deux phrases suffisent. C’est ce qui permettra à votre thérapeute de comprendre vraiment votre fonctionnement.<br><br><b>Plus vous donnez d’exemples, mieux votre analyse et vos recommandations pourront être personnalisées.</b> Sans exemples, vous n’obtiendrez que des repères généraux.</div>'
+  +'<ul class="plain"><li>Comptez 30 à 40 minutes. Vous pouvez faire une pause : vos réponses sont gardées sur cet appareil.</li><li>Répondez spontanément, il n’y a pas de bonne réponse.</li><li>Vous pouvez laisser une question sans réponse.</li></ul>'
+  +'<p class="lead">Si vous traversez un moment très difficile : en France, le 3114 (24h/24, gratuit) ou le 15 / 112 en urgence.</p></section>'
+  +'<section class="card stack"><h2>Pour commencer</h2>'
+  +'<div class="fld"><label for="i-nom">Votre prénom ou vos initiales</label><input id="i-nom" data-i="nom" value="'+esc(P.i.nom)+'" autocomplete="off"></div>'
+  +'<div class="fld"><label for="i-motif">'+esc(QI.CTX01[4])+'</label><textarea id="i-motif" data-i="motif">'+esc(P.i.motif)+'</textarea></div>'
+  +'<div class="fld"><label for="i-decl">'+esc(QI.CTX02[4])+'</label><textarea id="i-decl" data-i="decl">'+esc(P.i.decl)+'</textarea></div>'
+  +'<div class="fld"><label for="i-fam">'+esc(QI.CTX05[4])+'</label><textarea id="i-fam" data-i="fam">'+esc(P.i.fam)+'</textarea></div>'
+  +'<div class="fld"><label>Votre niveau de stress en ce moment, de 0 (aucun) à 10 (maximal)</label>'+stressBtns("st0")+'</div>'
+  +'<label class="check"><input type="checkbox" id="consent"'+(P.ok?" checked":"")+'><span>J’ai compris que ce questionnaire ne pose pas de diagnostic et que mes réponses seront lues avec mon thérapeute.</span></label>'
+  +'<div class="row"><button class="btn" id="start"'+(P.ok?"":" disabled")+'>Commencer</button></div></section>';
+}
+function itemH(q){
+  var id=q[0];
+  if(POLE_IDS[id]){
+    var v=P.p[id],vals=[-1,-0.5,0,0.5,1];
+    var b=vals.map(function(x,k){return '<button type="button" data-pole="'+x+'" aria-pressed="'+(v===x)+'" aria-label="Position '+(k+1)+' sur 5">'+(k+1)+'</button>'}).join("");
+    return '<article class="item" data-id="'+id+'"><p class="stmt">Où vous situez-vous ?</p><div class="pends"><span>'+esc(q[7])+'</span><span>'+esc(q[8])+'</span></div><div class="poles">'+b+'</div>'+exH(id)+'</article>';
+  }
+  var a=P.a[id]||{};
+  var sb=LABELS.map(function(l,k){return '<button type="button" data-v="'+k+'" aria-pressed="'+(a.s===k)+'">'+l+'</button>'}).join("");
+  var show=typeof a.s==="number"&&a.s>=1;
+  var fl='<div class="flags"'+(show?"":" hidden")+'><label><input type="checkbox" data-flag="e"'+(a.e?" checked":"")+'>Depuis l’enfance</label><label><input type="checkbox" data-flag="m"'+(a.m?" checked":"")+'>Dans plusieurs situations (travail, famille, amis…)</label><label><input type="checkbox" data-flag="g"'+(a.g?" checked":"")+'>Cela me gêne au quotidien</label></div>';
+  return '<article class="item" data-id="'+id+'"><p class="stmt">'+esc(q[4])+'</p><div class="scale" role="group" aria-label="Dans quelle mesure cela vous correspond-il ?">'+sb+'</div>'+fl+exH(id,a.s>=2)+'</article>';
+}
+function exH(id,need){var t=P.n[id]||"";return '<details class="ex"'+((t||need)?" open":"")+'><summary>'+(need?"Un exemple vécu ? (recommandé)":"Ajouter un exemple (facultatif)")+'</summary><textarea data-note="1" placeholder="Quand, où, avec qui, ce qui s’est passé…" aria-label="Exemple concret">'+esc(t)+'</textarea></details>'}
+function updateNudge(){
+  var el=$("nudge");if(!el)return;
+  var pg=PAGES[P.s-1];if(!pg){el.hidden=true;return}
+  var c=pageItems(pg).filter(function(q){var a=P.a[q[0]];return a&&typeof a.s==="number"&&a.s>=2&&!(P.n[q[0]]||"").trim()}).length;
+  el.hidden=!c;
+  if(c)el.innerHTML="<b>"+c+" réponse"+(c>1?"s":"")+" « plutôt » ou « tout à fait » sans exemple sur cette page.</b> Une situation vécue, même courte, aide beaucoup votre thérapeute : elle vaut plus que le chiffre.";
+}
+function renderPage(k){
+  var pg=PAGES[k-1];
+  var h='<section class="card stack"><p class="lead">Partie '+k+' sur '+PAGES.length+'</p><h2>'+esc(pg.t)+'</h2><p class="lead">'+esc(pg.i)+'</p>'
+    +(k!==7?'<p class="lead"><b>Dans quelle mesure cela vous correspond-il ?</b> Pas du tout · Un peu · Plutôt · Tout à fait. Si c’est le cas, précisez depuis quand et dans quels contextes.</p>':'')+'</section>';
+  h+='<div class="items">'+pageItems(pg).map(itemH).join("")+'</div>';
+  h+='<div class="note ex-note" id="nudge" hidden></div>';
+  h+='<div class="pager"><button class="btn ghost" data-nav="-1">← Précédent</button><button class="btn" data-nav="1">'+(k===PAGES.length?"Dernière étape →":"Suivant →")+'</button></div>';
+  $("view").innerHTML=h;
+}
+function renderLast(){
+  $("view").innerHTML='<section class="card stack"><h2>Pour terminer</h2><p class="lead">Deux questions ouvertes, sans bonne réponse. Vous pouvez les passer.</p>'
+  +'<div class="fld"><label for="i-story">Racontez l’histoire d’une cheminée. Commencez par ce que vous voulez et arrêtez-vous quand la fin vous convient.</label><textarea id="i-story" data-i="story" style="min-height:140px">'+esc(P.i.story)+'</textarea></div>'
+  +'<div class="fld"><label for="i-feel">'+esc(QI.CTX06[4])+'</label><textarea id="i-feel" data-i="feel">'+esc(P.i.feel)+'</textarea></div>'
+  +'<div class="fld"><label>Votre niveau de stress maintenant, de 0 à 10</label>'+stressBtns("st1")+'</div></section>'
+  +'<div class="pager"><button class="btn ghost" data-nav="-1">← Précédent</button><button class="btn" data-nav="1">Voir mes graphiques →</button></div>';
+}
+
+/* ---------- Statistiques ---------- */
+function mi(ids){var v=[];ids.forEach(function(id){var a=P.a[id];if(a&&typeof a.s==="number")v.push(a.s)});return v.length?avg(v):null}
+function word(v){if(v==null)return "pas assez de réponses";return v<0.8?"discrète":(v<1.5?"présente":(v<2.2?"marquée":"très marquée"))}
+function bar(label,v,hint){
+  var w=v==null?0:v/3*100;
+  return '<div class="bar"><div class="lab"><span>'+esc(label)+'</span><span><b class="num">'+f1(v)+'</b> · '+word(v)+'</span></div><div class="tr" role="img" aria-label="'+esc(label)+' '+f1(v)+' sur 3"><i style="width:'+w+'%"></i><u style="left:'+(1.5/3*100)+'%"></u><u style="left:'+(2.2/3*100)+'%"></u></div>'+(hint?'<p>'+esc(hint)+'</p>':'')+'</div>';
+}
+function hypVals(){
+  var out={};Object.keys(HYP).forEach(function(t){var ids=Q.filter(function(q){return q[6]===t}).map(function(q){return q[0]});out[t]=mi(ids)});return out;
+}
+function poleStat(){var v=[];Object.keys(POLE_IDS).forEach(function(id){if(typeof P.p[id]==="number")v.push(P.p[id])});return {n:v.length,v:v.length?avg(v):null}}
+function timeStat(){
+  var hi=0,e=0,m=0;
+  ASK.forEach(function(q){var a=P.a[q[0]];if(a&&typeof a.s==="number"&&a.s>=2){hi++;if(a.e)e++;if(a.m)m++}});
+  return {hi:hi,e:e,m:m};
+}
+
+function buildCode(){
+  var o={v:1,t:today(),i:{nom:P.i.nom,motif:P.i.motif},a:{},p:{},n:{}};
+  Object.keys(P.a).forEach(function(id){var a=P.a[id];if(a&&typeof a.s==="number")o.a[id]=[a.s,a.e?1:0,a.m?1:0,a.g?1:0]});
+  Object.keys(P.p).forEach(function(id){if(typeof P.p[id]==="number")o.p[id]=P.p[id]});
+  Object.keys(P.n).forEach(function(id){if(P.n[id])o.n[id]=P.n[id]});
+  if(P.i.motif)o.n.CTX01=P.i.motif;
+  if(P.i.decl)o.n.CTX02=P.i.decl;
+  if(P.i.fam)o.n.CTX05=P.i.fam;
+  var st=[];if(P.i.st0!=null)st.push("Stress au début : "+P.i.st0+"/10");if(P.i.st1!=null)st.push("Stress à la fin : "+P.i.st1+"/10");
+  if(st.length)o.n.CTX03=st.join(" ; ");
+  if(P.i.feel||P.i.st1!=null)o.n.CTX06=(P.i.feel||"")+(P.i.st1!=null?" (stress "+P.i.st1+"/10)":"");
+  if(P.i.story)o.n.PRO09="Récit du patient : "+P.i.story;
+  try{var q={w:[],wt:(P.wt||"").trim(),d:{},j:[]};
+    var RCq=recapNow();weekActions(RCq).forEach(function(x){if(P.w[x.id])q.w.push(x.t)});
+    for(var i=13;i>=0;i--){var dk=dayKey(i),e=P.d[dk];if(e&&(typeof e.e==="number"||typeof e.c==="number"||typeof e.h==="number"||e.n))q.d[dk]=[e.e==null?null:e.e,e.c==null?null:e.c,e.h==null?null:e.h,(e.n||"").slice(0,300)]}
+    P.j.slice(-10).forEach(function(x){q.j.push([x.d,x.s.slice(0,600),(x.r||"").slice(0,400),(x.a||"").slice(0,400)])});
+    if(q.w.length||q.wt||Object.keys(q.d).length||q.j.length)o.q=q}catch(er){}
+  return enc(o);
+}
+function summaryText(){
+  var H=hypVals(),ps=poleStat(),L=["MES REPÈRES DE FONCTIONNEMENT (indicatifs, non diagnostiques)",""];
+  L.push("Cinq intensités (0 à 3) :");
+  Object.keys(HYP).forEach(function(t){L.push("- "+HYP[t]+" : "+f1(H[t])+" ("+word(H[t])+")")});
+  L.push("");
+  L.push("Façon de penser : "+(ps.n>=3?(ps.v<=-0.35?"plutôt analytique et séquentielle":(ps.v>=0.35?"plutôt intuitive et analogique":"équilibrée ou variable selon les situations")):"pas assez de réponses"));
+  L.push("");
+  L.push("Sensibilité sensorielle : "+f1(mi(["SEN01","SEN02","SEN05","SEN07"])));
+  L.push("Intensité émotionnelle : "+f1(mi(["SEN03","EMO01","EMO03"])));
+  L.push("Besoin de récupération : "+f1(mi(["SEN04","REG07"])));
+  L.push("");
+  L.push("À discuter avec mon thérapeute. Ce résumé ne remplace ni un bilan psychométrique ni une évaluation spécialisée.");
+  return L.join("\n");
+}
+
+
+var PED={
+ psy:["Hyperstimulabilité psychomotrice","Un besoin de bouger, de parler vite, de faire plusieurs choses, avec beaucoup d’énergie. Quand cette énergie n’a pas d’issue, elle peut devenir de l’agitation, de l’impatience ou de la tension.",["Prévoir des temps de mouvement dans la journée (marche, sport, pauses actives).","Autoriser des gestes qui aident à se concentrer (griffonner, se lever, marcher en réfléchissant).","Repérer les moments où l’énergie monte et lui donner une sortie avant la fatigue."]],
+ sen:["Hyperstimulabilité sensorielle","Les sens captent plus d’informations : bruits de fond, lumières, textures, odeurs. Le cerveau trie moins vite ce qui est secondaire, ce qui peut fatiguer en fin de journée ou dans les lieux bruyants.",["Aménager des temps au calme après les environnements chargés.","Agir sur ce qui se contrôle : casque anti-bruit, lumière douce, vêtements confortables.","Noter ce qui vous épuise et ce qui vous apaise, pour l’anticiper."]],
+ emo:["Hyperstimulabilité émotionnelle","Les émotions arrivent plus fort et durent parfois plus longtemps. Elles vont souvent avec une forte empathie : on ressent ce que vivent les autres. C’est une richesse relationnelle, mais aussi une source de débordement.",["Mettre des mots précis sur ce que vous ressentez (nommer une émotion la fait déjà baisser).","Distinguer ce qui est à vous de ce qui vient des autres.","Se ménager des temps de retrait avant de répondre à chaud."]],
+ int:["Hyperstimulabilité intellectuelle","Une soif de comprendre, de poser des questions, de relier les idées et d’aller au fond des sujets. Elle donne de l’énergie quand on peut l’utiliser, et de l’ennui ou de la frustration quand elle n’a pas de terrain.",["Réserver du temps à ce qui vous passionne, sans avoir à le justifier.","Chercher des environnements où l’on pose des questions et où l’on débat.","Accepter que tout n’ait pas à être résolu tout de suite."]],
+ ima:["Hyperstimulabilité imaginative","Une imagination riche : images mentales, scénarios, rêveries, créativité. Elle nourrit la création, mais peut aussi amplifier les scénarios anxieux ou donner l’impression d’être « ailleurs ».",["Donner une forme à ce qui vous traverse (écrire, dessiner, noter vos idées).","Remarquer quand un scénario devient inquiétant et le confronter aux faits.","Valoriser ce mode de pensée au lieu de l’excuser."]]
+};
+function pedagoHtml(H,ps,ranked){
+  var p='<div class="pedago">';
+  var top=ranked.filter(function(t){return H[t]>=1.5}).slice(0,3);
+  p+='<details open><summary>Pourquoi votre cerveau fonctionne ainsi</summary><p>Certaines personnes traitent davantage d’informations en même temps, et en profondeur : ce qu’elles perçoivent, ressentent et comprennent s’associe à d’autres idées, souvent sans effort. Cela peut donner de la richesse, de la rapidité et du sens. Cela peut aussi donner une fatigue particulière, parce que le cerveau trie moins vite ce qui n’est pas essentiel. Ce que vous voyez dans les graphiques est un reflet de ce mode de traitement, tel que vous le décrivez.</p></details>';
+  if(top.length){
+    top.forEach(function(t){var d=PED[t];p+='<details><summary>'+d[0]+' · '+word(H[t])+'</summary><p>'+d[1]+'</p><ul class="tips">'+d[2].map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul></details>'});
+  }else p+='<details><summary>Vos intensités</summary><p>Aucune de vos cinq intensités ne ressort fortement dans vos réponses. Cela veut dire que, sur ces questions, vous vous décrivez avec des réactions plutôt modérées. C’est un repère de plus, sans valeur en soi.</p></details>';
+  if(ps.n>=3){
+    var a=ps.v<=-0.35?"<p>Votre façon de penser est plutôt <b>séquentielle</b> : vous aimez avancer étape par étape, être précis(e), vérifier avant de conclure. Cela donne de la fiabilité et de la clarté. Dans les situations floues ou très rapides, vous pouvez avoir besoin d’un peu plus de temps pour poser le cadre.</p><ul class=\"tips\"><li>Découper les tâches complexes en étapes écrites.</li><li>Demander le cadre et les consignes quand ils manquent.</li></ul>"
+      :(ps.v>=0.35?"<p>Votre façon de penser est plutôt <b>intuitive et en arborescence</b> : une idée en appelle dix autres, vous voyez l’ensemble avant les détails, et la réponse arrive parfois sans que vous sachiez expliquer comment. C’est puissant pour relier et créer. Cela peut surprendre l’entourage, ou être difficile à justifier étape par étape.</p><ul class=\"tips\"><li>Noter vos idées au fil de l’eau (carte mentale, notes vocales).</li><li>Vous entraîner à reconstruire le raisonnement quand quelqu’un en a besoin.</li></ul>"
+      :"<p>Vous passez d’un mode à l’autre : parfois pas à pas, parfois par intuition. Cette souplesse est un atout. Elle peut aussi vous faire douter de votre manière « naturelle » de faire, ou vous amener à vous adapter beaucoup à ce qu’on attend de vous.</p>");
+    p+='<details><summary>Votre façon de penser</summary>'+a+'<p class="keep">Ces mots (séquentiel, intuitif) sont des repères de la littérature de pratique, pas des catégories officielles.</p></details>';
+  }
+  p+='<details><summary>Quand l’intensité devient un poids</summary><p>Une intensité n’est pas un problème en soi. Elle pèse quand l’environnement ne lui laisse pas de place : trop de bruit, trop d’attentes, pas de repos, ou le sentiment de devoir cacher qui l’on est. Beaucoup de personnes apprennent très tôt à s’adapter, à se montrer plus lisses, à douter de leur valeur. Cela se travaille, et en parler est déjà un premier pas.</p></details>';
+  p+='<details><summary>Ce que vous pouvez en faire</summary><ul class="tips"><li>Repérer ce qui vous nourrit et ce qui vous épuise, et agir sur les deux.</li><li>Choisir des rythmes, des lieux et des relations qui respectent votre fonctionnement.</li><li>Apporter ces graphiques et vos exemples à votre thérapeute : c’est à partir de situations vécues qu’on comprend ce qui vous concerne.</li></ul></details>';
+  return p+'</div>';
+}
+
+var PISTES={
+ coach:[
+  {c:function(x){return x.psy},t:"Le plan d’énergie",dur:"10 min le soir, 1 semaine",d:"Pour repérer quand votre énergie monte et lui donner une sortie avant qu’elle devienne de la tension.",s:["Chaque soir, notez 3 moments où vous aviez beaucoup d’énergie et 3 moments de tension ou d’agitation.","Repérez le lien (heure, lieu, activité, personnes).","Placez une activité qui bouge (marche, étirements, escaliers, sport) juste avant les moments de tension.","À la fin de la semaine, gardez ce qui a marché et notez ce que vous changez."],q:"Qu’est-ce qui change dans votre corps et votre humeur quand vous bougez avant la tension ?"},
+  {c:function(x){return x.int},t:"Le terrain de jeu",dur:"30 min par semaine, 4 semaines",d:"Pour nourrir votre curiosité sans devoir la justifier ni la rendre utile.",s:["Listez 3 sujets qui vous passionnent, même s’ils paraissent inutiles.","Bloquez un créneau de 30 minutes par semaine pour l’un d’eux.","Pas d’objectif de résultat : lire, regarder, expérimenter, noter vos questions.","Après chaque séance, écrivez une question qui vous reste, et une chose qui vous a surpris(e)."],q:"Quelle place ces moments prennent-ils dans votre énergie et votre humeur ?"},
+  {c:function(x){return x.ima},t:"Le carnet d’idées",dur:"5 min par jour, 2 semaines",d:"Pour donner une forme à votre imagination et éviter qu’elle tourne en boucle.",s:["Gardez un carnet, une appli de notes ou la dictée vocale à portée de main.","Notez chaque idée, image ou scénario du jour en une ligne.","Une fois par semaine, relisez et entourez celle qui vous donne envie.","Faites un tout petit pas vers elle (appel, croquis, premier paragraphe) dans les 48 heures."],q:"Parmi vos idées, lesquelles reviennent régulièrement ?"},
+  {c:function(x){return x.emo},t:"Nommer, besoin, choisir",dur:"5 min, quand une émotion monte",d:"Pour traverser une émotion forte sans être débordé(e) ni la rejeter.",s:["Arrêtez-vous et écrivez : « Je ressens… » (un mot précis : déçu(e), inquiet(e), triste, en colère…).","Complétez : « …parce que… » (le fait qui l’a déclenchée).","Complétez : « …et j’ai besoin de… » (calme, reconnaissance, être entendu(e), du repos…).","Demandez-vous si cette émotion est à vous ou si elle vient de quelqu’un d’autre.","Choisissez une réponse : agir, parler, attendre, vous retirer."],q:"Qu’est-ce qui aide le plus quand l’émotion monte : bouger, écrire, parler, être seul(e) ?"},
+  {c:function(x){return x.sen||x.rec},t:"Le baromètre sensoriel",dur:"1 semaine, 3 min matin et soir",d:"Pour identifier ce qui vous charge et ce qui vous ressource, puis aménager votre environnement.",s:["Matin et soir, notez votre niveau de fatigue de 0 à 10.","Notez ce qui vous a le plus chargé (bruit, lumière, foule, odeurs, textures, interruptions).","Notez ce qui vous a apaisé (silence, nature, musique, chaleur, mouvement).","Choisissez un aménagement concret : casque, lumière plus douce, pause de 10 minutes, vêtement confortable.","Testez-le une semaine et comparez."],q:"Quels sont vos 2 déclencheurs principaux ?"},
+  {c:function(x){return x.brk},t:"Assez bien plutôt que parfait",dur:"1 tâche par jour, 1 semaine",d:"Pour mesurer ce que coûte l’exigence et ce que rapporte le « assez bien ».",s:["Choisissez une tâche à faible enjeu (un mail, un rangement, une préparation).","Fixez-vous un niveau « suffisant » à 80 % et un temps maximum.","Arrêtez-vous à ce moment-là, même si vous voyez ce qui pourrait être amélioré.","Notez le temps gagné, ce qui s’est passé, et le niveau de l’inconfort de 0 à 10."],q:"Qu’avez-vous craint qui est vraiment arrivé ?"},
+  {c:function(x){return x.imp},t:"Le dossier des preuves",dur:"5 min par semaine",d:"Pour contrebalancer le doute sur votre légitimité par des faits.",s:["Chaque semaine, notez 3 choses que vous avez réussies ou bien faites.","Pour chacune, écrivez ce que vous avez fait concrètement (compétences, efforts, choix).","Écrivez ce qu’un(e) ami(e) vous dirait à ce sujet.","Relisez le dossier quand le doute revient."],q:"Qu’est-ce que vous attribuez à la chance, et qu’est-ce qui était vraiment votre action ?"},
+  {c:function(x){return x.mask},t:"Un peu plus de vrai",dur:"1 situation par semaine",d:"Pour réduire progressivement l’écart entre ce que vous montrez et ce que vous pensez ou ressentez.",s:["Choisissez une personne sûre et une situation à faible enjeu.","Décidez d’une chose que vous direz ou ferez de plus authentique (un avis, une préférence, un besoin).","Après coup, notez la réaction de l’autre et votre ressenti.","Augmentez petit à petit le niveau d’enjeu."],q:"Qu’est-ce que vous cachez le plus souvent, et de quoi avez-vous peur ?"},
+  {c:function(x){return x.lim},t:"Le non en trois temps",dur:"1 situation par semaine",d:"Pour poser une limite sans vous justifier à l’excès.",s:["Reconnaître : « Je comprends que ce soit important pour toi. »","Dire non ou limiter : « Je ne peux pas le faire aujourd’hui. »","Proposer une alternative ou un délai si vous le souhaitez, sans vous justifier davantage."],q:"Qu’est-ce qui rend le non difficile pour vous : la peur du conflit, de décevoir, de la culpabilité ?"},
+  {c:function(x){return x.seq},t:"Le cadre avant l’action",dur:"10 min avant un projet",d:"Pour réduire l’inconfort face à l’incertitude en posant d’abord un cadre.",s:["Écrivez le but en une phrase.","Listez les contraintes (temps, moyens, personnes) et ce qui est déjà connu.","Découpez en 3 étapes, avec la première très petite.","Demandez les informations manquantes plutôt que de les deviner."],q:"Quelles situations floues vous mettent le plus mal à l’aise ?"},
+  {c:function(x){return x.int2},t:"Reconstruire le chemin",dur:"5 min, quand une idée arrive",d:"Pour pouvoir expliquer à d’autres une idée qui vous est venue « toute seule ».",s:["Écrivez l’idée ou la conclusion en une phrase.","Remontez : quelles informations, images ou remarques y ont mené ?","Écrivez 3 étapes dans l’ordre, comme si vous l’expliquiez à quelqu’un.","Testez l’explication avec une personne de confiance."],q:"Avec qui est-ce le plus difficile de vous faire comprendre ?"}
+ ],
+ sophro:[
+  {c:function(x){return x.rec||x.sen||x.emo},t:"Respiration en cohérence cardiaque",dur:"5 min, 3 fois par jour",d:"Un rythme respiratoire régulier qui aide à calmer l’agitation et la tension.",s:["Asseyez-vous confortablement, dos soutenu, pieds au sol.","Inspirez par le nez environ 5 secondes, en gonflant doucement le ventre.","Expirez environ 5 secondes, sans forcer.","Continuez 5 minutes (environ 6 cycles par minute), de préférence matin, midi et fin d’après-midi.","Arrêtez ou revenez à une respiration normale si vous êtes étourdi(e) ou mal à l’aise."]},
+  {c:function(x){return x.psy||x.brk},t:"Relâchement par groupes musculaires",dur:"10 à 15 min",d:"Pour repérer la tension du corps et apprendre à la relâcher.",s:["Allongez-vous ou asseyez-vous, fermez les yeux si c’est confortable.","Pour chaque zone (mains, avant-bras, épaules, visage, ventre, jambes), contractez 5 secondes sans douleur.","Relâchez d’un coup et sentez la différence pendant 10 secondes.","Terminez par trois respirations lentes et un petit étirement."]},
+  {c:function(x){return x.sen||x.rec},t:"Le sas de décompression",dur:"10 min après une journée dense",d:"Pour laisser retomber la charge sensorielle et émotionnelle avant de passer à autre chose.",s:["Choisissez un endroit calme, lumière douce, sans écran.","Repérez trois sons, puis trois sensations de contact (assise, vêtements, air sur la peau).","Posez une main sur le ventre et suivez le souffle pendant 5 respirations.","Choisissez ce que vous faites ensuite, au lieu d’enchaîner automatiquement."]},
+  {c:function(x){return x.emo||x.emp},t:"L’ancrage dans les pieds",dur:"1 à 2 min, au moment du débordement",d:"Pour revenir au présent quand une émotion, la vôtre ou celle des autres, déborde.",s:["Sentez vos pieds posés au sol, leur poids, la température.","Allongez l’expiration (par exemple 4 secondes pour inspirer, 6 pour expirer).","Nommez 3 objets que vous voyez autour de vous.","Quand vous êtes plus calme, décidez de votre réponse."]},
+  {c:function(x){return x.ima||x.int||x.psy},t:"Visualisation du lieu sûr",dur:"5 à 10 min",d:"Pour apaiser un esprit qui s’emballe en lui donnant un décor stable.",s:["Fermez les yeux et imaginez un lieu où vous vous sentez en sécurité, réel ou inventé.","Détaillez ce que vous voyez, entendez, sentez, la température sur la peau.","Associez un mot ou un geste simple (main sur le cœur par exemple) à ce lieu.","Au besoin, retrouvez ce lieu en quelques respirations grâce au mot ou au geste."]}
+ ],
+ lect:[
+  {c:function(x){return x.any},t:"Trop intelligent pour être heureux ? L’adulte surdoué",a:"Jeanne Siaud-Facchin",d:"Un livre de référence en français sur le fonctionnement des adultes à haut potentiel, les difficultés possibles et les pistes pour mieux vivre avec.",r:"Pour mettre des mots sur ce que vous ressentez."},
+  {c:function(x){return x.emo||x.sen||x.rec||x.int2},t:"Je pense trop : comment canaliser ce mental envahissant",a:"Christel Petitcollin",d:"Sur la pensée en arborescence, la surcharge mentale et des moyens concrets de s’apaiser.",r:"Pour mieux comprendre un esprit qui va dans tous les sens."},
+  {c:function(x){return x.brk||x.imp},t:"Imparfaits, libres et heureux",a:"Christophe André",d:"Sur l’estime de soi, le perfectionnisme et l’acceptation de soi, avec des exercices pratiques.",r:"Pour alléger l’autocritique."},
+  {c:function(x){return x.brk||x.imp||x.mask},t:"Les dons de l’imperfection",a:"Brené Brown",d:"Sur le lâcher-prise du « il faut être parfait », la honte et l’authenticité.",r:"Pour oser vous montrer tel(le) que vous êtes."},
+  {c:function(x){return x.emo||x.sen||x.rec||x.psy},t:"Méditer jour après jour",a:"Christophe André",d:"Une initiation à la pleine conscience, avec des exercices guidés (livre avec CD).",r:"Pour s’entraîner à observer ses pensées et ses émotions sans être emporté(e)."},
+  {c:function(x){return x.emo||x.sen||x.rec||x.psy},t:"Le miracle de la pleine conscience",a:"Thich Nhat Hanh",d:"Un petit livre simple sur la présence à l’instant, avec des exercices du quotidien.",r:"Pour des pratiques courtes à intégrer dans la journée."},
+  {c:function(x){return x.emo||x.emp||x.mask||x.lim},t:"Les mots sont des fenêtres (ou bien ce sont des murs)",a:"Marshall B. Rosenberg",d:"Sur la communication non violente : exprimer ses émotions et ses besoins sans accuser, et entendre ceux des autres.",r:"Pour dire ce que vous ressentez et poser vos limites."},
+  {c:function(x){return x.ima||x.int||x.int2},t:"Libérez votre créativité",a:"Julia Cameron",d:"Un parcours de 12 semaines pour reprendre contact avec sa créativité, avec des pages du matin et des rendez-vous avec soi.",r:"Pour donner de l’espace à votre imagination."}
+ ]
+};
+function pistesHtml(H,ps,ranked){
+  var g=function(t){return H[t]!=null&&H[t]>=1.5};
+  var x={psy:g("psy"),sen:g("sen"),emo:g("emo"),int:g("int"),ima:g("ima"),any:true};
+  var m=function(ids){var v=mi(ids);return v!=null&&v>=1.5};
+  x.brk=m(["REG01","REG02","REG03","REG08","REG09"]);x.imp=m(["ENT05","REG05"]);x.mask=m(["REG04","REG12"]);
+  x.rec=m(["SEN04","REG07"]);x.lim=m(["REG06"]);x.emp=m(["SEN06","EMO05"]);
+  x.seq=ps.n>=3&&ps.v<=-0.35;x.int2=ps.n>=3&&ps.v>=0.35;
+  var h='<div class="pistes">';
+  var names={coach:"Exercices de coaching",sophro:"Sophrologie et détente",lect:"Lectures"};
+  var lim={coach:5,sophro:3,lect:5},any=false;
+  ["coach","sophro","lect"].forEach(function(k){
+    var l=PISTES[k].filter(function(p){return p.c(x)}).slice(0,lim[k]);
+    if(!l.length)return;any=true;
+    h+='<div class="cat">'+names[k]+'</div>'+l.map(function(p){return '<div class="pi"><b>'+p.t+'</b>'+(p.a?'<small>'+p.a+'</small>':'')+(p.dur?'<small>Durée : '+p.dur+'</small>':'')+'<p>'+p.d+'</p>'+(p.s?'<ol class="tips">'+p.s.map(function(z){return '<li>'+z+'</li>'}).join("")+'</ol>':'')+(p.q?'<p class="keep">Question à vous poser : '+p.q+'</p>':'')+(p.r?'<p class="keep">'+p.r+'</p>':'')+'</div>'}).join("");
+  });
+  if(!any)h+='<p>Pas assez de réponses pour proposer des pistes. Vous pouvez revenir compléter votre questionnaire.</p>';
+  return h+'<p class="keep">Ce sont des suggestions générales choisies d’après vos réponses, pas un traitement. Allez à votre rythme, arrêtez ce qui vous met mal à l’aise, et choisissez avec votre thérapeute ce qui vous convient.</p></div>';
+}
+
+function modeEmploi(H,ps,ranked){
+  var m=function(ids){return mi(ids)},hi=function(ids){var v=mi(ids);return v!=null&&v>=1.5};
+  var x={psy:H.psy>=1.5,sen:H.sen>=1.5,emo:H.emo>=1.5,int:H.int>=1.5,ima:H.ima>=1.5,
+    rec:hi(["SEN04","REG07"]),emp:hi(["SEN06","EMO05"]),brk:hi(["REG01","REG02","REG03","REG08","REG09"]),imp:hi(["ENT05","REG05"]),mask:hi(["REG04","REG12"]),lim:hi(["REG06"]),
+    sys:hi(["COG02"]),fast:hi(["COG01"]),multi:hi(["COG06","COG12","COG13"]),deep:hi(["COG03"]),many:hi(["COG16","INT02"]),
+    sens:hi(["ENT01","ENT02","ENT06","ENT07","ENT08"]),just:hi(["ENT04","ENT09","ENT10"]),intro:hi(["ENT11"]),val:hi(["ENT03"]),
+    seq:ps.n>=3&&ps.v<=-0.35,intu:ps.n>=3&&ps.v>=0.35,mix:ps.n>=3&&Math.abs(ps.v)<0.35};
+  var S=[];
+  var think=[];
+  if(x.seq)think.push("Je pense plutôt pas à pas : j’aime les étapes, la précision, vérifier avant de conclure.");
+  if(x.intu)think.push("Je pense plutôt en arborescence et par intuition : je vois l’ensemble avant les détails, et une idée en appelle dix autres.");
+  if(x.mix)think.push("Je passe d’un mode à l’autre : parfois pas à pas, parfois par intuition, selon la situation.");
+  if(x.sys)think.push("J’ai besoin de comprendre le système avant d’apprendre les détails.");
+  if(x.fast)think.push("Je comprends souvent vite, parfois avant de pouvoir expliquer comment.");
+  if(x.multi)think.push("J’ai plusieurs pistes en tête en même temps.");
+  if(x.deep)think.push("Quand un sujet me passionne, je peux me concentrer très profondément.");
+  if(x.many)think.push("J’ai beaucoup d’intérêts différents.");
+  if(!think.length)think.push("Mes réponses ne font pas ressortir de façon marquée un style de pensée particulier.");
+  S.push({k:"fit",t:"Comment je pense et j’apprends",l:think});
+  var top=ranked.filter(function(k){return H[k]>=1.5}).slice(0,3);
+  var inten=top.map(function(k){return {psy:"Mon corps a besoin de bouger et d’agir.",sen:"Mes sens captent beaucoup de choses (sons, lumières, textures, odeurs).",emo:"Mes émotions sont vives et profondes.",int:"J’ai une grande soif de comprendre et de relier les idées.",ima:"Mon imagination est très active (images, scénarios, créativité)."}[k]+" <span class=\"ex\">(intensité "+HYP[k].toLowerCase()+" : "+word(H[k])+")</span>"});
+  if(x.emp)inten.push("Je ressens souvent les émotions des autres, parfois jusqu’à être envahi(e).");
+  if(!inten.length)inten.push("Aucune de mes intensités ne ressort fortement : mes réactions sont plutôt modérées sur ces questions.");
+  S.push({k:"fit",t:"Mon intensité",l:inten});
+  var nour=[];
+  if(x.int||x.deep||x.many)nour.push("Des sujets qui me passionnent, du temps pour les approfondir sans devoir me justifier.");
+  if(x.ima)nour.push("Des moments pour créer, écrire, dessiner, imaginer.");
+  if(x.psy)nour.push("Du mouvement régulier : marcher, sport, activités manuelles.");
+  if(x.sen||x.rec)nour.push("Du calme, de la nature, des lieux doux pour mes sens.");
+  if(x.emo||x.emp)nour.push("Des relations authentiques, où je peux parler de ce que je ressens.");
+  if(x.sens||x.val)nour.push("Des projets et des choix qui ont du sens et qui respectent mes valeurs.");
+  if(x.just)nour.push("Des causes justes, une cohérence entre ce qui est dit et ce qui est fait.");
+  if(x.intro)nour.push("Du temps pour réfléchir à moi, seul(e).");
+  if(!nour.length)nour.push("À compléter avec mon thérapeute : qu’est-ce qui me donne de l’énergie ?");
+  S.push({k:"fit",t:"Ce qui me nourrit",l:nour});
+  var fat=[];
+  if(x.sen)fat.push("Le bruit, la lumière, la foule, les odeurs ou les textures désagréables.");
+  if(x.rec)fat.push("Les journées denses sans temps de récupération.");
+  if(x.emo||x.emp)fat.push("Les conflits, les tensions autour de moi, les émotions des autres.");
+  if(x.psy)fat.push("Rester longtemps immobile ou sans pouvoir agir.");
+  if(x.int||x.many)fat.push("L’ennui, les tâches répétitives sans sens, les échanges superficiels.");
+  if(x.brk)fat.push("Mon exigence envers moi-même : la peur de l’échec, l’autocritique, vouloir que ce soit parfait.");
+  if(x.imp)fat.push("Le doute sur ma légitimité, le sentiment d’être un imposteur.");
+  if(x.mask)fat.push("Jouer un rôle pour être accepté(e) : cela me demande beaucoup d’énergie.");
+  if(x.lim)fat.push("Dire oui alors que je pense non, car j’ai du mal à poser mes limites.");
+  if(x.seq)fat.push("L’incertitude et les consignes floues.");
+  if(x.intu)fat.push("Devoir tout justifier étape par étape.");
+  if(!fat.length)fat.push("À compléter avec mon thérapeute : qu’est-ce qui me vide ?");
+  S.push({k:"warn",t:"Ce qui me fatigue",l:fat});
+  var sig=[];
+  if(x.sen||x.rec)sig.push("Je deviens irritable, je m’isole, je ne supporte plus les bruits ou les sollicitations.");
+  if(x.emo||x.emp)sig.push("Je pleure facilement, je suis à fleur de peau, ou je coupe tout à coup mes émotions.");
+  if(x.psy)sig.push("Je suis agité(e), impatient(e), je n’arrive plus à rester en place.");
+  if(x.brk||x.imp)sig.push("Je remets à plus tard, je me critique beaucoup, je doute de tout.");
+  if(x.ima||x.int||x.multi)sig.push("Mes pensées tournent en boucle ou s’emballent, je dors moins bien.");
+  if(x.mask||x.lim)sig.push("Je dis oui à tout et je finis épuisé(e).");
+  if(!sig.length)sig.push("À définir avec mon thérapeute : à quoi je reconnais que je dépasse mes limites ?");
+  S.push({k:"warn",t:"Mes signaux d’alerte",l:sig});
+  var need=[];
+  if(x.rec||x.sen)need.push("Respecter mon besoin de retrait et de calme, sans le prendre pour un rejet.");
+  if(x.emo||x.emp)need.push("M’écouter sans minimiser (« tu en fais trop ») et sans vouloir tout résoudre.");
+  if(x.seq)need.push("Me donner le cadre, le but et les étapes, et me prévenir des changements.");
+  if(x.intu)need.push("Me laisser le temps d’expliquer, et accepter que je n’aille pas toujours pas à pas.");
+  if(x.mix)need.push("Accepter que je change de mode selon la situation.");
+  if(x.int||x.many)need.push("Accepter mes questions et mes détours, et m’autoriser à approfondir.");
+  if(x.psy)need.push("Me permettre de bouger pendant les temps longs.");
+  if(x.brk||x.imp)need.push("Valoriser ce qui est bien fait, plutôt que de seulement pointer ce qui manque.");
+  if(x.mask||x.lim)need.push("Me laisser le droit de dire non, sans que cela pose problème.");
+  if(!need.length)need.push("À compléter avec mon thérapeute : de quoi ai-je besoin de la part des autres ?");
+  S.push({k:"fit",t:"Ce dont j’ai besoin des autres",l:need});
+  var first=[];
+  if(x.rec||x.sen||x.emo)first.push("Prévoir 10 minutes de décompression après une journée dense.");
+  if(x.psy)first.push("Bouger avant que la tension monte.");
+  if(x.brk||x.imp)first.push("Viser « assez bien » sur une tâche par jour.");
+  if(x.mask||x.lim)first.push("Dire un petit non ou un petit « moi, je pense que… » par semaine.");
+  if(x.ima||x.int)first.push("Noter mes idées dans un carnet ou en vocal.");
+  if(first.length<2)first.push("Noter chaque soir ce qui m’a donné de l’énergie et ce qui m’en a pris.");
+  S.push({k:"fit",t:"Mes premiers gestes",l:first.slice(0,4)});
+  var ex=[];ASK.forEach(function(q){var a=P.a[q[0]],n=(P.n[q[0]]||"").trim();if(n&&a&&typeof a.s==="number"&&a.s>=2&&ex.length<6)ex.push("<span class=\"ex\">« "+esc(q[4])+" »</span><br>"+esc(n))});
+  if(ex.length)S.push({k:"fit",t:"Mes exemples vécus",l:ex,raw:1});
+  else S.push({k:"warn",t:"Mes exemples vécus",l:["Je n’ai pas encore noté d’exemples. Plus j’en ajoute, plus ce mode d’emploi pourra être précis et personnel. Je peux revenir en ajouter, ou en parler avec mon thérapeute."],raw:1});
+  return S;
+}
+function modeHtml(S){return '<div class="mode">'+S.map(function(s){return '<div class="ms '+s.k+'"><h3>'+s.t+'</h3><ul>'+s.l.map(function(z){return '<li>'+z+'</li>'}).join("")+'</ul></div>'}).join("")+'</div>'}
+function modeText(S){var strip=function(z){return z.replace(/<br>/g,"\n  ").replace(/<[^>]+>/g,"").replace(/&laquo;|&raquo;/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">")};return "MON MODE D’EMPLOI\n(Description de mon fonctionnement d’après mes réponses : ni un diagnostic ni une évaluation de mon intelligence.)\n\n"+S.map(function(s){return s.t.toUpperCase()+"\n"+s.l.map(function(z){return "- "+strip(z)}).join("\n")}).join("\n\n")}
+
+/* ===== Récap HPI, besoins, outils du quotidien ===== */
+function recapNow(){var ps=poleStat();return recapProfile(function(ids){return mi(ids)},ps.n>=3?ps.v:null)}
+function weekActions(r){var out=[];r.needs.slice(0,4).forEach(function(n){[0,1].forEach(function(i){out.push({id:n.k+i,g:n.t,t:n.how[i]})})});return out}
+function wkHtml(r){
+  var A=weekActions(r);if(!A.length)return '<p class="lead">Répondez à plus de questions pour obtenir des actions personnalisées.</p>';
+  var last="",h='';var done=0;
+  A.forEach(function(a){if(a.g!==last){h+='<div class="grp">'+esc(a.g)+'</div>';last=a.g}if(P.w[a.id])done++;h+='<label><input type="checkbox" data-wk="'+a.id+'"'+(P.w[a.id]?" checked":"")+'><span>'+esc(a.t)+'</span></label>'});
+  return '<p id="wkcount" class="lead">'+done+' action'+(done>1?"s":"")+' faite'+(done>1?"s":"")+' sur '+A.length+' cette semaine. Choisissez-en deux ou trois, pas toutes.</p>'+h+'<label for="wt" style="display:block;margin-top:16px;font-weight:800">Mon engagement personnel de la semaine</label><textarea id="wt" data-wt="1" placeholder="Une chose précise, petite, que je fais cette semaine pour mieux vivre mon fonctionnement.">'+esc(P.wt||"")+'</textarea><div class="row" style="margin-top:10px"><button class="btn ghost" data-wreset="1">Nouvelle semaine</button></div>';
+}
+function dayKey(off){var d=new Date();d.setDate(d.getDate()-off);return d.toISOString().slice(0,10)}
+function histHtml(){
+  var days=[];for(var i=13;i>=0;i--)days.push(dayKey(i));
+  var row=function(k,l,c){var bars=days.map(function(d){var e=P.d[d];var v=e&&typeof e[k]==="number"?e[k]:null;return v==null?'<i class="n" title="'+d+' : pas de saisie" style="height:6%"></i>':'<i title="'+d+' : '+v+'/10" style="height:'+Math.max(6,v*10)+'%"></i>'}).join("");return '<div><b style="font-size:14px">'+l+'</b><div class="hr '+c+'">'+bars+'</div></div>'};
+  var vals={e:[],c:[],h:[]};days.slice(7).forEach(function(d){var e=P.d[d];if(e)["e","c","h"].forEach(function(k){if(typeof e[k]==="number")vals[k].push(e[k])})});
+  var av=function(a){return a.length?f1(avg(a)):"–"};
+  var nb=days.filter(function(d){return P.d[d]}).length;
+  return '<div class="hist">'+row("e","Énergie","e")+row("c","Charge (sensorielle, émotionnelle, mentale)","c")+row("h","Humeur","h")+'<p class="ht">Moyennes des 7 derniers jours : énergie '+av(vals.e)+', charge '+av(vals.c)+', humeur '+av(vals.h)+' (sur 10). '+(nb<4?"Avec quelques jours de plus, vous verrez apparaître vos rythmes.":"Regardez ce qui s’est passé les jours où la charge était haute et l’énergie basse.")+'</p></div>';
+}
+function trkHtml(){
+  var e=P.d[today()]||{};
+  var sl=function(k,l,def){var v=typeof e[k]==="number"?e[k]:def;return '<div class="sl"><label for="tk'+k+'"><span>'+l+'</span><b id="tv'+k+'">'+(typeof e[k]==="number"?e[k]:"–")+' / 10</b></label><input id="tk'+k+'" type="range" min="0" max="10" step="1" value="'+v+'" data-dk="'+k+'"></div>'};
+  return sl("e","Mon énergie aujourd’hui",5)+sl("c","Ma charge (bruit, émotions, pensées, sollicitations)",5)+sl("h","Mon humeur",5)
+   +'<label for="tkn" style="display:block;margin-top:14px;font-weight:800">Ce qui m’a donné de l’énergie, ce qui m’en a pris</label><textarea id="tkn" data-dn="1" placeholder="Une ou deux phrases suffisent.">'+esc(e.n||"")+'</textarea><div id="histbox">'+histHtml()+'</div>';
+}
+function jrListHtml(){
+  if(!P.j.length)return '<p class="lead" style="margin-top:10px">Aucune situation notée pour le moment.</p>';
+  return P.j.slice().reverse().slice(0,10).map(function(e,i){var idx=P.j.length-1-i;return '<div class="je"><small>'+esc(e.d)+'</small><div><b>Situation :</b> '+esc(e.s)+'</div>'+(e.r?'<div><b>Ce que j’ai ressenti ou fait :</b> '+esc(e.r)+'</div>':'')+(e.a?'<div><b>Ce qui m’a aidé, ou ce que je ferais autrement :</b> '+esc(e.a)+'</div>':'')+'<button class="btn ghost" style="margin-top:8px" data-jdel="'+idx+'">Supprimer</button></div>'}).join("");
+}
+function jrHtml(){
+  return '<label for="js" style="display:block;font-weight:800">Situation (quand, où, avec qui, ce qui s’est passé)</label><textarea id="js" placeholder="Ex. : Réunion de 14 h, trop de monde parlait en même temps…"></textarea>'
+   +'<label for="jr2" style="display:block;margin-top:8px;font-weight:800">Ce que j’ai ressenti ou fait</label><textarea id="jr2"></textarea>'
+   +'<label for="ja" style="display:block;margin-top:8px;font-weight:800">Ce qui m’a aidé, ou ce que je ferais autrement</label><textarea id="ja"></textarea>'
+   +'<div class="row" style="margin-top:10px"><button class="btn" data-jadd="1">Ajouter au carnet</button></div><div id="jrlist">'+jrListHtml()+'</div>';
+}
+function trackText(r){
+  var L=["MON SUIVI AU QUOTIDIEN",""];
+  var A=weekActions(r),dn=A.filter(function(a){return P.w[a.id]});
+  L.push("Actions de la semaine faites : "+(dn.length?dn.map(function(a){return a.t}).join(" ; "):"aucune")+".");
+  if((P.wt||"").trim())L.push("Mon engagement personnel : "+P.wt.trim());
+  L.push("");L.push("Suivi sur 14 jours (énergie / charge / humeur sur 10) :");
+  var any=false;for(var i=13;i>=0;i--){var d=dayKey(i),e=P.d[d];if(e){any=true;L.push("- "+d+" : "+(e.e!=null?e.e:"–")+" / "+(e.c!=null?e.c:"–")+" / "+(e.h!=null?e.h:"–")+(e.n?" · "+e.n:""))}}
+  if(!any)L.push("- aucune saisie");
+  L.push("");L.push("Carnet de situations :");
+  if(P.j.length)P.j.slice(-10).forEach(function(e){L.push("- "+e.d+" · Situation : "+e.s+(e.r?" · Ressenti/action : "+e.r:"")+(e.a?" · Aide/autrement : "+e.a:""))});else L.push("- aucune situation notée");
+  return L.join("\n");
+}
+function refreshCode(){var c=$("code");if(c)c.value=buildCode()}
+["click","input","change"].forEach(function(n){document.addEventListener(n,function(){setTimeout(refreshCode,50)})});
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest("[data-jump],[data-jadd],[data-jdel],[data-wreset],#copyTrack,#copyRecap");if(!b)return;
+  if(b.hasAttribute("data-jump")){var el=$(b.getAttribute("data-jump"));if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(b.hasAttribute("data-wreset")){P.w={};P.wt="";save();var box=$("wkbox");if(box)box.innerHTML=wkHtml(recapNow());toast("Nouvelle semaine");return}
+  if(b.hasAttribute("data-jadd")){var s=($("js").value||"").trim();if(!s){toast("Décrivez d’abord la situation");return}P.j.push({d:today(),s:s,r:($("jr2").value||"").trim(),a:($("ja").value||"").trim()});save();$("jrbox").innerHTML=jrHtml();toast("Ajouté au carnet");return}
+  if(b.hasAttribute("data-jdel")){P.j.splice(parseInt(b.getAttribute("data-jdel"),10),1);save();var l=$("jrlist");if(l)l.innerHTML=jrListHtml();return}
+  if(b.id==="copyTrack"){var tm=document.createElement("textarea");tm.value=trackText(recapNow());tm.style.cssText="position:fixed;opacity:0;left:-9999px";document.body.appendChild(tm);copyText(tm.value,tm).then(function(){tm.remove()});return}
+  if(b.id==="copyRecap"){var r=recapNow(),tx=["MES CARACTÉRISTIQUES ET MES BESOINS (indicatifs, non diagnostiques)",""].concat(recapText(r),["","Besoins et pistes :"]);r.needs.forEach(function(n){tx.push("- "+n.t+" : "+n.how.join(" / "))});var tr=document.createElement("textarea");tr.value=tx.join("\n");tr.style.cssText="position:fixed;opacity:0;left:-9999px";document.body.appendChild(tr);copyText(tr.value,tr).then(function(){tr.remove()});return}
+});
+document.addEventListener("input",function(ev){
+  var t=ev.target;
+  if(t.hasAttribute&&t.hasAttribute("data-dk")){var k=t.getAttribute("data-dk"),d=today();P.d[d]=P.d[d]||{};P.d[d][k]=parseInt(t.value,10);var o=$("tv"+k);if(o)o.textContent=t.value+" / 10";save();var hb=$("histbox");if(hb)hb.innerHTML=histHtml();return}
+  if(t.hasAttribute&&t.hasAttribute("data-dn")){var d2=today();P.d[d2]=P.d[d2]||{};P.d[d2].n=t.value;save();return}
+  if(t.hasAttribute&&t.hasAttribute("data-wt")){P.wt=t.value;save()}
+});
+document.addEventListener("change",function(ev){
+  var t=ev.target;if(t.hasAttribute&&t.hasAttribute("data-wk")){var id=t.getAttribute("data-wk");if(t.checked)P.w[id]=1;else delete P.w[id];save();var r=recapNow(),A=weekActions(r),dn=A.filter(function(a){return P.w[a.id]}).length,c=$("wkcount");if(c)c.textContent=dn+" action"+(dn>1?"s":"")+" faite"+(dn>1?"s":"")+" sur "+A.length+" cette semaine. Choisissez-en deux ou trois, pas toutes."}
+});
+function renderResults(){
+  var n=nAnswered(),tot=ASK.length,H=hypVals(),ps=poleStat(),ts=timeStat();
+  var rad=Object.keys(HYP).map(function(t){return {label:HYP[t],v:H[t]}});
+  var ranked=Object.keys(HYP).filter(function(t){return H[t]!=null}).sort(function(a,b){return H[b]-H[a]});
+  var top=ranked.length>=2?'Vos deux intensités les plus marquées : <b>'+HYP[ranked[0]].toLowerCase()+'</b> ('+f1(H[ranked[0]])+') et <b>'+HYP[ranked[1]].toLowerCase()+'</b> ('+f1(H[ranked[1]])+').':'Pas assez de réponses pour comparer vos intensités.';
+  var leg=Object.keys(HYP).map(function(t){return '<div><b>'+HYP[t]+'</b> · <span class="w">'+word(H[t])+'</span><br><span class="lead">'+HYPEX[t]+'</span></div>'}).join("");
+  var pole="";
+  if(ps.n>=3){
+    var txt=ps.v<=-0.35?"Votre façon de penser penche plutôt vers l’<b>analytique et le séquentiel</b> : vous partez volontiers des faits, des étapes et de la logique. On parle parfois de profil « laminaire »."
+      :(ps.v>=0.35?"Votre façon de penser penche plutôt vers l’<b>intuitif et l’analogique</b> : vous partez volontiers des images, des liens et des possibilités. On parle parfois de profil « complexe »."
+      :"Votre façon de penser est <b>équilibrée ou variable</b> : vous passez d’un mode à l’autre selon les situations.");
+    pole=poleSliderHtml(ps.v,"Analytique, séquentiel","Intuitif, analogique")+'<p style="margin-top:14px">'+txt+'</p>';
+  }else pole='<p class="lead">Pas assez de réponses sur cette partie pour placer le curseur.</p>';
+  var sens=bar("Sensibilité aux stimulations (sons, lumières, odeurs, textures)",mi(["SEN01","SEN02","SEN05","SEN07"]),"Votre corps et vos sens captent beaucoup de choses.")
+    +bar("Intensité émotionnelle",mi(["SEN03","EMO01","EMO03"]),"Vos émotions sont-elles plus vives que ce que votre entourage attend ?")
+    +bar("Empathie qui déborde",mi(["SEN06","EMO05"]),"Les émotions des autres vous touchent-elles au point de vous envahir ?")
+    +bar("Besoin de récupération",mi(["SEN04","REG07"]),"Temps seul(e) ou au calme dont vous avez besoin après les interactions ou les journées denses.");
+  var learn=bar("Besoin de comprendre le système avant d’apprendre",mi(["COG02"]),"")
+    +bar("Compréhension rapide, « avant de pouvoir expliquer »",mi(["COG01"]),"")
+    +bar("Plusieurs pistes en tête à la fois",mi(["COG06","COG12","COG13"]),"")
+    +bar("Concentration profonde sur ce qui passionne",mi(["COG03"]),"")
+    +bar("Intérêts multiples",mi(["COG16","INT02"]),"");
+  var drive=bar("Élan intérieur et quête de sens",mi(["ENT01","ENT02","ENT06","ENT07","ENT08"]),"Une direction, un projet ou une vision qui organise vos choix.")
+    +bar("Idéalisme et sens de la justice",mi(["ENT04","ENT09","ENT10"]),"")
+    +bar("Introspection",mi(["ENT11"]),"")
+    +bar("Choix alignés sur vos valeurs",mi(["ENT03"]),"Plus la barre est haute, plus vos choix suivent vos valeurs plutôt que les attentes des autres.");
+  var brakes=bar("Exigence qui pèse (peur de l’échec, autocritique)",mi(["REG01","REG02","REG03","REG08","REG09"]),"Une forte exigence peut aider, ou bloquer : cette barre mesure surtout le poids qu’elle prend.")
+    +bar("Doute sur sa légitimité",mi(["ENT05","REG05"]),"Se sentir imposteur, minimiser ses réussites.")
+    +bar("Jouer un rôle pour être accepté(e)",mi(["REG04","REG12"]),"Ce qu’on montre aux autres et ce qu’on garde pour soi.")
+    +bar("Difficulté à poser ses limites",mi(["REG06"]),"");
+  var time=ts.hi?'<p>Parmi vos réponses « plutôt » ou « tout à fait » ('+ts.hi+'), <b>'+Math.round(ts.e/ts.hi*100)+' %</b> sont présentes depuis l’enfance et <b>'+Math.round(ts.m/ts.hi*100)+' %</b> dans plusieurs situations.</p><div class="bars"><div class="bar"><div class="lab"><span>Depuis l’enfance</span><span class="num">'+Math.round(ts.e/ts.hi*100)+' %</span></div><div class="tr"><i style="width:'+(ts.e/ts.hi*100)+'%"></i></div></div><div class="bar"><div class="lab"><span>Dans plusieurs situations</span><span class="num">'+Math.round(ts.m/ts.hi*100)+' %</span></div><div class="tr"><i style="width:'+(ts.m/ts.hi*100)+'%"></i></div></div></div><p class="keep">Ce qui est présent depuis longtemps et partout compte plus, pour votre thérapeute, que ce qui apparaît dans une période précise.</p>':'<p class="lead">Aucune réponse « plutôt » ou « tout à fait » à analyser.</p>';
+  var h='';
+  h+='<section class="card stack"><h1 class="hero">Vos repères de fonctionnement</h1><p>'+n+' réponses sur '+tot+'.'+(n<tot*0.6?' Les graphiques sont partiels : vous pouvez revenir compléter vos réponses.':'')+'</p><div class="note"><b>À lire d’abord.</b> Ces graphiques décrivent comment vous vous êtes décrit(e) aujourd’hui. Ils ne mesurent pas votre intelligence et ne disent pas si vous avez un trouble. Une barre haute signale une intensité, pas un problème. Les repères verticaux marquent 1,5 (marqué) et 2,2 (très marqué).</div></section>';
+  var RC=recapNow();
+  h+='<div class="jump"><button data-jump="mode">Mon mode d’emploi</button><button data-jump="recap">Mes caractéristiques</button><button data-jump="needs">Mes besoins</button><button data-jump="daily">Au quotidien</button></div>';
+  var MS=modeEmploi(H,ps,ranked);window._ms=MS;
+  h+='<section class="card stack" id="mode"><h2>Mon mode d’emploi</h2><p class="lead">Une synthèse de votre fonctionnement global, écrite à la première personne, d’après vos réponses. Relisez-la : gardez ce qui vous ressemble, corrigez le reste, et discutez-en avec votre thérapeute.</p>'+modeHtml(MS)+'<div class="row"><button class="btn" id="copyMode">Copier mon mode d’emploi</button></div><p class="keep">C’est une description, pas un diagnostic. Elle dépend de la façon dont vous vous êtes décrit(e) aujourd’hui et peut évoluer.</p></section>';
+  h+='<section class="card stack" id="recap"><h2>Mes caractéristiques de fonctionnement</h2><p class="lead">Voici les caractéristiques décrites dans la littérature de pratique chez les adultes à haut potentiel (Micheau, Adda, test de Rocamora d’après Dąbrowski), et leur place dans vos réponses. Il n’est pas nécessaire qu’elles soient toutes présentes.</p><div class="note">'+recapSentence(RC)+' Ce portrait décrit un fonctionnement : il ne prouve pas un haut potentiel, que seul un bilan psychométrique réalisé par un professionnel peut établir.</div>'+recapCaracHtml(RC,esc)+'</section>';
+  h+='<section class="card stack" id="needs"><h2>Mes besoins fondamentaux</h2><p class="lead">Ce dont votre fonctionnement a besoin pour aller bien, d’après vos réponses. Touchez un titre pour voir pourquoi, comment y répondre et les signes quand ce besoin n’est pas comblé.</p>'+recapNeedsHtml(RC,8)+'<div class="row" style="margin-top:12px"><button class="btn ghost" id="copyRecap">Copier mes caractéristiques et mes besoins</button></div></section>';
+  h+='<section class="card fig"><h2>Vos cinq intensités</h2><p class="lead">Certaines personnes réagissent plus fort ou plus profondément aux stimulations, dans cinq domaines. Ce graphique montre où se situent les vôtres.</p>'+radarSvg(rad)+'<p style="margin-top:6px">'+top+'</p><div class="legendlist">'+leg+'</div><p class="keep">Une intensité élevée n’est ni bonne ni mauvaise. Elle décrit un fonctionnement, qu’on peut apprendre à apprivoiser.</p></section>';
+  h+='<section class="card fig"><h2>Votre façon de penser</h2><p class="lead">Deux grandes façons d’aborder un problème : pas à pas, ou par vue d’ensemble et intuition.</p>'+pole+'<p class="keep">Ce curseur décrit un style, pas une qualité. Il peut bouger selon le contexte, la fatigue ou l’environnement.</p></section>';
+  h+='<section class="card fig"><h2>Sensibilité et récupération</h2><p class="lead">Comment vos sens et vos émotions vous traversent, et ce qu’il vous faut pour vous remettre.</p><div class="bars">'+sens+'</div><p class="keep">Si plusieurs barres sont hautes, cela évoque une sensibilité élevée : un trait de personnalité, pas une maladie. Le stress, la fatigue ou des événements difficiles peuvent aussi l’amplifier.</p></section>';
+  h+='<section class="card fig"><h2>Vos façons d’apprendre</h2><p class="lead">Comment vous abordez ce que vous cherchez à comprendre.</p><div class="bars">'+learn+'</div><p class="keep">Ces barres décrivent des manières d’apprendre. Elles ne mesurent ni la performance ni le QI.</p></section>';
+  h+='<section class="card fig"><h2>Votre élan et vos valeurs</h2><p class="lead">Ce qui vous pousse, ce qui compte, la place du sens dans vos choix.</p><div class="bars">'+drive+'</div></section>';
+  h+='<section class="card fig"><h2>Vos freins et vos protections</h2><p class="lead">Ce qui peut peser ou vous protéger au quotidien.</p><div class="bars">'+brakes+'</div><p class="keep">Ces éléments se travaillent. Les identifier est une première étape.</p></section>';
+  h+='<section class="card fig"><h2>Depuis quand, et où ?</h2>'+time+'</section>';
+  h+='<section class="card stack"><h2>Comprendre votre fonctionnement</h2><p class="lead">Quelques explications pour donner du sens à ces graphiques. Touchez un titre pour le déplier.</p>'+pedagoHtml(H,ps,ranked)+'</section>';
+  h+='<section class="card stack"><h2>Pistes pour vous accompagner</h2><p class="lead">Des exercices et des lectures choisis d’après vos réponses. Ils sont encore assez généraux : plus vous aurez donné d’exemples, plus votre thérapeute pourra les adapter à votre situation. Essayez-en un ou deux, pas tout à la fois.</p>'+pistesHtml(H,ps,ranked)+'</section>';
+  h+='<section class="card stack" id="daily"><h2>Au quotidien : mon plan et mon suivi</h2><p class="lead">Ce questionnaire sert aussi d’outil de tous les jours. Ces trois outils restent sur votre appareil, mais ils sont aussi ajoutés au code que vous transmettez à votre thérapeute (en bas de page) : recopiez ce code avant chaque séance. Reprenez-les chaque semaine.</p><h3 style="margin-top:14px">Ma semaine</h3><div class="wk" id="wkbox">'+wkHtml(RC)+'</div><h3 style="margin-top:22px">Mon suivi du jour</h3><div class="trk" id="trkbox">'+trkHtml()+'</div><h3 style="margin-top:22px">Mon carnet de situations</h3><p class="lead">Noter une situation vécue aide à repérer vos déclencheurs, ce qui vous aide, et fournit des exemples précieux pour votre thérapeute.</p><div class="jr" id="jrbox">'+jrHtml()+'</div><div class="row" style="margin-top:16px"><button class="btn" id="copyTrack">Copier mon suivi et mon carnet</button></div></section>';
+  var hiN=0,hiX=0;ASK.forEach(function(q){var a=P.a[q[0]];if(a&&typeof a.s==="number"&&a.s>=2){hiN++;if((P.n[q[0]]||"").trim())hiX++}});
+  h+='<section class="card stack"><h2>Vos exemples</h2><p>'+hiX+' réponse'+(hiX>1?"s":"")+' « plutôt » ou « tout à fait » sur '+hiN+' sont illustrée'+(hiX>1?"s":"")+' par un exemple vécu.</p>'+(hiN&&hiX<hiN?'<div class="note ex-note">Plus vous donnez d’exemples, mieux l’analyse et les recommandations peuvent être personnalisées. Les exemples sont ce qui donne du sens aux graphiques. Si vous avez un peu de temps, revenez en ajouter, ou gardez-les pour en parler avec votre thérapeute.</div>':'')+'</section>';
+  h+='<section class="card stack"><h2>Ce qui n’est pas dans les graphiques</h2><p>Vos réponses sur l’attention, les relations, l’humeur, la santé et votre histoire ne produisent pas de graphique. Ce sont des sujets délicats, qui se lisent avec un professionnel plutôt que seul(e) devant un écran. Votre thérapeute les verra et en parlera avec vous.</p></section>';
+  var code=buildCode();
+  h+='<section class="card stack"><h2>Transmettre mes réponses à mon thérapeute</h2><p>Copiez le code ci-dessous et collez-le dans un message ou un e-mail à votre thérapeute. Il contient vos réponses, vos exemples et votre suivi au quotidien (semaine, énergie, carnet de situations), pas vos graphiques.</p><textarea id="code" class="code" readonly aria-label="Code à transmettre">'+esc(code)+'</textarea><div class="row"><button class="btn" id="copyCode">Copier le code</button><button class="btn ghost" id="copySum">Copier mon résumé en texte</button></div></section>';
+  h+='<div class="pager"><button class="btn ghost" data-nav="-1">← Modifier mes réponses</button><button class="btn danger" id="wipe">Effacer mes réponses de cet appareil</button></div>';
+  $("view").innerHTML=h;
+}
+function render(){
+  if(P.s===0)renderWelcome();
+  else if(P.s<=PAGES.length)renderPage(P.s);
+  else if(P.s===LAST)renderLast();
+  else renderResults();
+  updateChrome();
+}
+function go(k){P.s=Math.max(0,Math.min(RES,k));save();render();window.scrollTo(0,0)}
+
+/* ---------- Événements ---------- */
+async function copyText(txt,ta){
+  try{await navigator.clipboard.writeText(txt);toast("Copié")}
+  catch(e){try{if(ta){ta.focus();ta.select();if(document.execCommand("copy")){toast("Copié");return}}}catch(_){}toast("Texte sélectionné : faites Ctrl+C")}
+}
+var wipeArmed=false;
+document.addEventListener("click",function(ev){
+  var t=ev.target;if(!t.closest)return;var b;
+  if((b=t.closest("[data-v]"))){
+    var card=b.closest(".item"),id=card.getAttribute("data-id");var a=P.a[id]=P.a[id]||{};
+    var v=parseInt(b.getAttribute("data-v"),10);
+    if(a.s===v){delete a.s}else a.s=v;
+    card.querySelectorAll("[data-v]").forEach(function(x){x.setAttribute("aria-pressed",String(a.s===parseInt(x.getAttribute("data-v"),10)))});
+    var fl=card.querySelector(".flags");if(fl)fl.hidden=!(typeof a.s==="number"&&a.s>=1);
+    var dt=card.querySelector("details.ex");if(dt){var need=typeof a.s==="number"&&a.s>=2;dt.querySelector("summary").textContent=need?"Un exemple vécu ? (recommandé)":"Ajouter un exemple (facultatif)";if(need)dt.open=true}
+    save();updateChrome();return}
+  if((b=t.closest("[data-pole]"))){
+    var c2=b.closest(".item"),id2=c2.getAttribute("data-id");var pv=parseFloat(b.getAttribute("data-pole"));
+    if(P.p[id2]===pv)delete P.p[id2];else P.p[id2]=pv;
+    c2.querySelectorAll("[data-pole]").forEach(function(x){x.setAttribute("aria-pressed",String(P.p[id2]===parseFloat(x.getAttribute("data-pole"))))});
+    save();updateChrome();return}
+  if((b=t.closest("[data-st]"))){
+    var kv=b.getAttribute("data-st").split(":"),key=kv[0],val=parseInt(kv[1],10);
+    P.i[key]=P.i[key]===val?null:val;
+    b.parentNode.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",String(P.i[key]===parseInt(x.getAttribute("data-st").split(":")[1],10)))});
+    save();return}
+  if((b=t.closest("[data-nav]"))){go(P.s+parseInt(b.getAttribute("data-nav"),10));return}
+  if(t.id==="start"){go(1);return}
+  if(t.id==="copyCode"){copyText($("code").value,$("code"));return}
+  if(t.id==="copyMode"){var tm=document.createElement("textarea");tm.value=modeText(modeEmploi(hypVals(),poleStat(),Object.keys(HYP).filter(function(k){return hypVals()[k]!=null}).sort(function(a,b){return hypVals()[b]-hypVals()[a]})));tm.style.cssText="position:fixed;opacity:0;left:-9999px";document.body.appendChild(tm);copyText(tm.value,tm).then(function(){tm.remove()});return}
+  if(t.id==="copySum"){var tmp=document.createElement("textarea");tmp.value=summaryText();tmp.style.cssText="position:fixed;opacity:0;left:-9999px";document.body.appendChild(tmp);copyText(tmp.value,tmp).then(function(){tmp.remove()});return}
+  if(t.id==="wipe"){
+    if(!wipeArmed){wipeArmed=true;t.textContent="Confirmer l’effacement";setTimeout(function(){wipeArmed=false;if($("wipe"))$("wipe").textContent="Effacer mes réponses de cet appareil"},4000);return}
+    P=fresh();try{localStorage.removeItem(KEY)}catch(e){}go(0);toast("Réponses effacées");return}
+});
+document.addEventListener("input",function(ev){
+  var t=ev.target;
+  if(t.hasAttribute&&t.hasAttribute("data-i")){P.i[t.getAttribute("data-i")]=t.value;save();return}
+  if(t.hasAttribute&&t.hasAttribute("data-note")){var id=t.closest(".item").getAttribute("data-id");P.n[id]=t.value;save();updateChrome();return}
+});
+document.addEventListener("change",function(ev){
+  var t=ev.target;
+  if(t.id==="consent"){P.ok=t.checked;var s=$("start");if(s)s.disabled=!P.ok;save();return}
+  if(t.hasAttribute&&t.hasAttribute("data-flag")){
+    var id=t.closest(".item").getAttribute("data-id");var a=P.a[id]=P.a[id]||{};a[t.getAttribute("data-flag")]=t.checked?1:0;save()}
+});
+render();
+})();
+</script>
+
+</body>
+</html>
