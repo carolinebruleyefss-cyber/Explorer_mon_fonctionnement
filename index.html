@@ -409,23 +409,7 @@ function recapText(r){
          "Besoins fondamentaux probables : "+(r.needs.length?r.needs.map(function(n){return n.t.toLowerCase()}).join(" ; "):"non déterminés")+"."];
   return L;
 }
-
-
-var KEY="douance-patient-v1";
-var PAGES=[
- {t:"Où en êtes-vous en ce moment ?",i:"Quelques repères sur votre état actuel. Prenez le temps qu’il faut.",d:["Contexte","Sécurité"]},
- {t:"Enfance et parcours",i:"Pensez à votre enfance et à votre scolarité. Répondez d’après vos souvenirs ou ce que votre entourage vous en a dit.",d:["Développement"]},
- {t:"Comprendre et apprendre",i:"Votre façon de comprendre, de retenir et de vous concentrer.",d:["Cognition"]},
- {t:"Curiosité et imagination",i:"Votre rapport aux idées, aux images et aux histoires.",d:["Intellectuel","Imaginatif"]},
- {t:"Énergie et corps",i:"Votre énergie, votre besoin de mouvement, votre rythme.",d:["Psychomoteur"]},
- {t:"Sensibilité et émotions",i:"Vos sens, vos émotions, votre manière de réagir à ce qui vous entoure.",d:["Sensoriel","Émotionnel"]},
- {t:"Façon de penser",i:"Pour chaque ligne, placez-vous entre les deux façons de faire. Il n’y a pas de meilleure position : la plupart des gens bougent selon les situations.",d:["Style"]},
- {t:"Valeurs et élan intérieur",i:"Ce qui vous pousse, ce qui compte pour vous.",d:["Sens et valeurs"]},
- {t:"Exigence, rôle et récupération",i:"Votre rapport à l’exigence, aux autres et au repos.",d:["Régulation"]},
- {t:"Attention et relations",i:"Votre attention au quotidien et votre manière d’aborder les autres.",d:["TDAH","TSA"]},
- {t:"Santé et vécu",i:"Quelques éléments sur votre santé et votre histoire. Répondez seulement à ce que vous souhaitez partager.",d:["Comorbidités"]}
-];
-var LABELS=["Pas du tout","Un peu","Plutôt","Tout à fait"];
+/* ===== Fonctions partagées (déplacées du questionnaire patient) ===== */
 var HYPEX={
  psy:"Besoin de bouger, énergie, difficulté à ralentir, parole rapide.",
  sen:"Sons, lumières, odeurs, textures, plaisir des sens, souvenirs sensoriels.",
@@ -433,97 +417,10 @@ var HYPEX={
  int:"Curiosité, besoin de comprendre et de remettre en question.",
  ima:"Images, métaphores, humour, scénarios, imagination."
 };
-function fresh(){return {s:0,ok:false,i:{nom:"",motif:"",decl:"",fam:"",st0:null,st1:null,feel:"",story:""},a:{},p:{},n:{},w:{},wt:"",wd:"",d:{},j:[]}}
-var P=fresh();
-try{var raw=localStorage.getItem(KEY);if(raw){var pp=JSON.parse(raw);if(pp&&pp.a)P=Object.assign(fresh(),pp);P.i=Object.assign(fresh().i,P.i||{})}}catch(e){}
-var saveT=null;
-function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}},250)}
-function $(id){return document.getElementById(id)}
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function avg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
-function f1(n){return n==null?"–":n.toFixed(1).replace(".",",")}
-function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on")},1900)}
-function today(){return new Date().toISOString().slice(0,10)}
 
-/* items répondables par le patient */
 var ASK=Q.filter(function(q){return !NOPAT[q[0]]&&!NOTES_ONLY[q[0]]});
 function answered(id){return POLE_IDS[id]?typeof P.p[id]==="number":(P.a[id]&&typeof P.a[id].s==="number")}
 function nAnswered(){return ASK.filter(function(q){return answered(q[0])}).length}
-function pageItems(pg){return ASK.filter(function(q){return pg.d.indexOf(q[1])>=0})}
-var LAST=PAGES.length+1,RES=PAGES.length+2;
-
-function safetyOn(){var a=P.a.SEC02,b=P.a.SEC01;return !!((a&&a.s>=1)||(b&&b.s>=2))}
-function sosHtml(){
-  return '<div class="note alert sos" role="alert"><b>Vous n’avez pas à rester seul(e) avec cela.</b> En France, le 3114 est le numéro national de prévention du suicide : gratuit, joignable 24h/24 et 7j/7. En cas de danger immédiat, appelez le 15 ou le 112. Parlez-en aussi à votre thérapeute dès que possible, sans attendre la prochaine séance.</div>';
-}
-function updateChrome(){
-  var n=nAnswered(),tot=ASK.length;
-  $("progFill").style.width=Math.round(n/tot*100)+"%";
-  $("stepTxt").textContent=P.s===0?"Accueil":(P.s<=PAGES.length?"Partie "+P.s+"/"+PAGES.length:(P.s===LAST?"Dernière étape":"Vos graphiques"))+" · "+n+"/"+tot+" réponses";
-  var on=safetyOn();$("sosSlot").innerHTML=on?sosHtml():"";
-  if(on&&!updateChrome._on){try{$("sosSlot").scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}}
-  updateChrome._on=on;updateNudge();
-}
-
-/* ---------- Rendu ---------- */
-function stressBtns(key){
-  var v=P.i[key],b="";for(var k=0;k<=10;k++)b+='<button type="button" data-st="'+key+':'+k+'" aria-pressed="'+(v===k)+'">'+k+'</button>';
-  return '<div class="stress" role="group">'+b+'</div>';
-}
-function renderWelcome(){
-  $("view").innerHTML=
-  '<section class="card stack"><p class="eyebrow">Exploration du fonctionnement</p><h1 class="hero">Mieux comprendre comment vous fonctionnez</h1>'
-  +'<p>Ce questionnaire décrit votre façon de penser, de ressentir et de réagir : vos intensités, votre sensibilité, votre rythme. À la fin, vous obtenez des graphiques pour vous aider à mettre des mots sur votre fonctionnement, puis un code à transmettre à votre thérapeute.</p>'
-  +'<div class="note"><b>Ce que ce n’est pas.</b> Ce n’est ni un test d’intelligence, ni un diagnostic. Il n’est pas validé scientifiquement. Les graphiques sont des repères à discuter avec votre thérapeute, qui reste seul à pouvoir les interpréter avec vous.</div>'
-  +'<div class="note ex-note"><b>Les exemples comptent plus que les chiffres.</b> Quand vous répondez « Plutôt » ou « Tout à fait », racontez une situation vécue : quand, où, avec qui, ce qui s’est passé. Une ou deux phrases suffisent. C’est ce qui permettra à votre thérapeute de comprendre vraiment votre fonctionnement.<br><br><b>Plus vous donnez d’exemples, mieux votre analyse et vos recommandations pourront être personnalisées.</b> Sans exemples, vous n’obtiendrez que des repères généraux.</div>'
-  +'<ul class="plain"><li>Comptez 30 à 40 minutes. Vous pouvez faire une pause : vos réponses sont gardées sur cet appareil.</li><li>Répondez spontanément, il n’y a pas de bonne réponse.</li><li>Vous pouvez laisser une question sans réponse.</li></ul>'
-  +'<p class="lead">Si vous traversez un moment très difficile : en France, le 3114 (24h/24, gratuit) ou le 15 / 112 en urgence.</p></section>'
-  +'<section class="card stack"><h2>Pour commencer</h2>'
-  +'<div class="fld"><label for="i-nom">Votre prénom ou vos initiales</label><input id="i-nom" data-i="nom" value="'+esc(P.i.nom)+'" autocomplete="off"></div>'
-  +'<div class="fld"><label for="i-motif">'+esc(QI.CTX01[4])+'</label><textarea id="i-motif" data-i="motif">'+esc(P.i.motif)+'</textarea></div>'
-  +'<div class="fld"><label for="i-decl">'+esc(QI.CTX02[4])+'</label><textarea id="i-decl" data-i="decl">'+esc(P.i.decl)+'</textarea></div>'
-  +'<div class="fld"><label for="i-fam">'+esc(QI.CTX05[4])+'</label><textarea id="i-fam" data-i="fam">'+esc(P.i.fam)+'</textarea></div>'
-  +'<div class="fld"><label>Votre niveau de stress en ce moment, de 0 (aucun) à 10 (maximal)</label>'+stressBtns("st0")+'</div>'
-  +'<label class="check"><input type="checkbox" id="consent"'+(P.ok?" checked":"")+'><span>J’ai compris que ce questionnaire ne pose pas de diagnostic et que mes réponses seront lues avec mon thérapeute.</span></label>'
-  +'<div class="row"><button class="btn" id="start"'+(P.ok?"":" disabled")+'>Commencer</button></div></section>';
-}
-function itemH(q){
-  var id=q[0];
-  if(POLE_IDS[id]){
-    var v=P.p[id],vals=[-1,-0.5,0,0.5,1];
-    var b=vals.map(function(x,k){return '<button type="button" data-pole="'+x+'" aria-pressed="'+(v===x)+'" aria-label="Position '+(k+1)+' sur 5">'+(k+1)+'</button>'}).join("");
-    return '<article class="item" data-id="'+id+'"><p class="stmt">Où vous situez-vous ?</p><div class="pends"><span>'+esc(q[7])+'</span><span>'+esc(q[8])+'</span></div><div class="poles">'+b+'</div>'+exH(id)+'</article>';
-  }
-  var a=P.a[id]||{};
-  var sb=LABELS.map(function(l,k){return '<button type="button" data-v="'+k+'" aria-pressed="'+(a.s===k)+'">'+l+'</button>'}).join("");
-  var show=typeof a.s==="number"&&a.s>=1;
-  var fl='<div class="flags"'+(show?"":" hidden")+'><label><input type="checkbox" data-flag="e"'+(a.e?" checked":"")+'>Depuis l’enfance</label><label><input type="checkbox" data-flag="m"'+(a.m?" checked":"")+'>Dans plusieurs situations (travail, famille, amis…)</label><label><input type="checkbox" data-flag="g"'+(a.g?" checked":"")+'>Cela me gêne au quotidien</label></div>';
-  return '<article class="item" data-id="'+id+'"><p class="stmt">'+esc(q[4])+'</p><div class="scale" role="group" aria-label="Dans quelle mesure cela vous correspond-il ?">'+sb+'</div>'+fl+exH(id,a.s>=2)+'</article>';
-}
-function exH(id,need){var t=P.n[id]||"";return '<details class="ex"'+((t||need)?" open":"")+'><summary>'+(need?"Un exemple vécu ? (recommandé)":"Ajouter un exemple (facultatif)")+'</summary><textarea data-note="1" placeholder="Quand, où, avec qui, ce qui s’est passé…" aria-label="Exemple concret">'+esc(t)+'</textarea></details>'}
-function updateNudge(){
-  var el=$("nudge");if(!el)return;
-  var pg=PAGES[P.s-1];if(!pg){el.hidden=true;return}
-  var c=pageItems(pg).filter(function(q){var a=P.a[q[0]];return a&&typeof a.s==="number"&&a.s>=2&&!(P.n[q[0]]||"").trim()}).length;
-  el.hidden=!c;
-  if(c)el.innerHTML="<b>"+c+" réponse"+(c>1?"s":"")+" « plutôt » ou « tout à fait » sans exemple sur cette page.</b> Une situation vécue, même courte, aide beaucoup votre thérapeute : elle vaut plus que le chiffre.";
-}
-function renderPage(k){
-  var pg=PAGES[k-1];
-  var h='<section class="card stack"><p class="lead">Partie '+k+' sur '+PAGES.length+'</p><h2>'+esc(pg.t)+'</h2><p class="lead">'+esc(pg.i)+'</p>'
-    +(k!==7?'<p class="lead"><b>Dans quelle mesure cela vous correspond-il ?</b> Pas du tout · Un peu · Plutôt · Tout à fait. Si c’est le cas, précisez depuis quand et dans quels contextes.</p>':'')+'</section>';
-  h+='<div class="items">'+pageItems(pg).map(itemH).join("")+'</div>';
-  h+='<div class="note ex-note" id="nudge" hidden></div>';
-  h+='<div class="pager"><button class="btn ghost" data-nav="-1">← Précédent</button><button class="btn" data-nav="1">'+(k===PAGES.length?"Dernière étape →":"Suivant →")+'</button></div>';
-  $("view").innerHTML=h;
-}
-function renderLast(){
-  $("view").innerHTML='<section class="card stack"><h2>Pour terminer</h2><p class="lead">Deux questions ouvertes, sans bonne réponse. Vous pouvez les passer.</p>'
-  +'<div class="fld"><label for="i-story">Racontez l’histoire d’une cheminée. Commencez par ce que vous voulez et arrêtez-vous quand la fin vous convient.</label><textarea id="i-story" data-i="story" style="min-height:140px">'+esc(P.i.story)+'</textarea></div>'
-  +'<div class="fld"><label for="i-feel">'+esc(QI.CTX06[4])+'</label><textarea id="i-feel" data-i="feel">'+esc(P.i.feel)+'</textarea></div>'
-  +'<div class="fld"><label>Votre niveau de stress maintenant, de 0 à 10</label>'+stressBtns("st1")+'</div></section>'
-  +'<div class="pager"><button class="btn ghost" data-nav="-1">← Précédent</button><button class="btn" data-nav="1">Voir mes graphiques →</button></div>';
-}
 
 /* ---------- Statistiques ---------- */
 function mi(ids){var v=[];ids.forEach(function(id){var a=P.a[id];if(a&&typeof a.s==="number")v.push(a.s)});return v.length?avg(v):null}
@@ -540,40 +437,6 @@ function timeStat(){
   var hi=0,e=0,m=0;
   ASK.forEach(function(q){var a=P.a[q[0]];if(a&&typeof a.s==="number"&&a.s>=2){hi++;if(a.e)e++;if(a.m)m++}});
   return {hi:hi,e:e,m:m};
-}
-
-function buildCode(){
-  var o={v:1,t:today(),i:{nom:P.i.nom,motif:P.i.motif},a:{},p:{},n:{}};
-  Object.keys(P.a).forEach(function(id){var a=P.a[id];if(a&&typeof a.s==="number")o.a[id]=[a.s,a.e?1:0,a.m?1:0,a.g?1:0]});
-  Object.keys(P.p).forEach(function(id){if(typeof P.p[id]==="number")o.p[id]=P.p[id]});
-  Object.keys(P.n).forEach(function(id){if(P.n[id])o.n[id]=P.n[id]});
-  if(P.i.motif)o.n.CTX01=P.i.motif;
-  if(P.i.decl)o.n.CTX02=P.i.decl;
-  if(P.i.fam)o.n.CTX05=P.i.fam;
-  var st=[];if(P.i.st0!=null)st.push("Stress au début : "+P.i.st0+"/10");if(P.i.st1!=null)st.push("Stress à la fin : "+P.i.st1+"/10");
-  if(st.length)o.n.CTX03=st.join(" ; ");
-  if(P.i.feel||P.i.st1!=null)o.n.CTX06=(P.i.feel||"")+(P.i.st1!=null?" (stress "+P.i.st1+"/10)":"");
-  if(P.i.story)o.n.PRO09="Récit du patient : "+P.i.story;
-  try{var q={w:[],wt:(P.wt||"").trim(),d:{},j:[]};
-    var RCq=recapNow();weekActions(RCq).forEach(function(x){if(P.w[x.id])q.w.push(x.t)});
-    for(var i=13;i>=0;i--){var dk=dayKey(i),e=P.d[dk];if(e&&(typeof e.e==="number"||typeof e.c==="number"||typeof e.h==="number"||e.n))q.d[dk]=[e.e==null?null:e.e,e.c==null?null:e.c,e.h==null?null:e.h,(e.n||"").slice(0,300)]}
-    P.j.slice(-10).forEach(function(x){q.j.push([x.d,x.s.slice(0,600),(x.r||"").slice(0,400),(x.a||"").slice(0,400)])});
-    if(q.w.length||q.wt||Object.keys(q.d).length||q.j.length)o.q=q}catch(er){}
-  return enc(o);
-}
-function summaryText(){
-  var H=hypVals(),ps=poleStat(),L=["MES REPÈRES DE FONCTIONNEMENT (indicatifs, non diagnostiques)",""];
-  L.push("Cinq intensités (0 à 3) :");
-  Object.keys(HYP).forEach(function(t){L.push("- "+HYP[t]+" : "+f1(H[t])+" ("+word(H[t])+")")});
-  L.push("");
-  L.push("Façon de penser : "+(ps.n>=3?(ps.v<=-0.35?"plutôt analytique et séquentielle":(ps.v>=0.35?"plutôt intuitive et analogique":"équilibrée ou variable selon les situations")):"pas assez de réponses"));
-  L.push("");
-  L.push("Sensibilité sensorielle : "+f1(mi(["SEN01","SEN02","SEN05","SEN07"])));
-  L.push("Intensité émotionnelle : "+f1(mi(["SEN03","EMO01","EMO03"])));
-  L.push("Besoin de récupération : "+f1(mi(["SEN04","REG07"])));
-  L.push("");
-  L.push("À discuter avec mon thérapeute. Ce résumé ne remplace ni un bilan psychométrique ni une évaluation spécialisée.");
-  return L.join("\n");
 }
 
 
@@ -742,70 +605,10 @@ function modeText(S){var strip=function(z){return z.replace(/<br>/g,"\n  ").repl
 /* ===== Récap HPI, besoins, outils du quotidien ===== */
 function recapNow(){var ps=poleStat();return recapProfile(function(ids){return mi(ids)},ps.n>=3?ps.v:null)}
 function weekActions(r){var out=[];r.needs.slice(0,4).forEach(function(n){[0,1].forEach(function(i){out.push({id:n.k+i,g:n.t,t:n.how[i]})})});return out}
-function wkHtml(r){
-  var A=weekActions(r);if(!A.length)return '<p class="lead">Répondez à plus de questions pour obtenir des actions personnalisées.</p>';
-  var last="",h='';var done=0;
-  A.forEach(function(a){if(a.g!==last){h+='<div class="grp">'+esc(a.g)+'</div>';last=a.g}if(P.w[a.id])done++;h+='<label><input type="checkbox" data-wk="'+a.id+'"'+(P.w[a.id]?" checked":"")+'><span>'+esc(a.t)+'</span></label>'});
-  return '<p id="wkcount" class="lead">'+done+' action'+(done>1?"s":"")+' faite'+(done>1?"s":"")+' sur '+A.length+' cette semaine. Choisissez-en deux ou trois, pas toutes.</p>'+h+'<label for="wt" style="display:block;margin-top:16px;font-weight:800">Mon engagement personnel de la semaine</label><textarea id="wt" data-wt="1" placeholder="Une chose précise, petite, que je fais cette semaine pour mieux vivre mon fonctionnement.">'+esc(P.wt||"")+'</textarea><div class="row" style="margin-top:10px"><button class="btn ghost" data-wreset="1">Nouvelle semaine</button></div>';
-}
-function dayKey(off){var d=new Date();d.setDate(d.getDate()-off);return d.toISOString().slice(0,10)}
-function histHtml(){
-  var days=[];for(var i=13;i>=0;i--)days.push(dayKey(i));
-  var row=function(k,l,c){var bars=days.map(function(d){var e=P.d[d];var v=e&&typeof e[k]==="number"?e[k]:null;return v==null?'<i class="n" title="'+d+' : pas de saisie" style="height:6%"></i>':'<i title="'+d+' : '+v+'/10" style="height:'+Math.max(6,v*10)+'%"></i>'}).join("");return '<div><b style="font-size:14px">'+l+'</b><div class="hr '+c+'">'+bars+'</div></div>'};
-  var vals={e:[],c:[],h:[]};days.slice(7).forEach(function(d){var e=P.d[d];if(e)["e","c","h"].forEach(function(k){if(typeof e[k]==="number")vals[k].push(e[k])})});
-  var av=function(a){return a.length?f1(avg(a)):"–"};
-  var nb=days.filter(function(d){return P.d[d]}).length;
-  return '<div class="hist">'+row("e","Énergie","e")+row("c","Charge (sensorielle, émotionnelle, mentale)","c")+row("h","Humeur","h")+'<p class="ht">Moyennes des 7 derniers jours : énergie '+av(vals.e)+', charge '+av(vals.c)+', humeur '+av(vals.h)+' (sur 10). '+(nb<4?"Avec quelques jours de plus, vous verrez apparaître vos rythmes.":"Regardez ce qui s’est passé les jours où la charge était haute et l’énergie basse.")+'</p></div>';
-}
-function trkHtml(){
-  var e=P.d[today()]||{};
-  var sl=function(k,l,def){var v=typeof e[k]==="number"?e[k]:def;return '<div class="sl"><label for="tk'+k+'"><span>'+l+'</span><b id="tv'+k+'">'+(typeof e[k]==="number"?e[k]:"–")+' / 10</b></label><input id="tk'+k+'" type="range" min="0" max="10" step="1" value="'+v+'" data-dk="'+k+'"></div>'};
-  return sl("e","Mon énergie aujourd’hui",5)+sl("c","Ma charge (bruit, émotions, pensées, sollicitations)",5)+sl("h","Mon humeur",5)
-   +'<label for="tkn" style="display:block;margin-top:14px;font-weight:800">Ce qui m’a donné de l’énergie, ce qui m’en a pris</label><textarea id="tkn" data-dn="1" placeholder="Une ou deux phrases suffisent.">'+esc(e.n||"")+'</textarea><div id="histbox">'+histHtml()+'</div>';
-}
-function jrListHtml(){
-  if(!P.j.length)return '<p class="lead" style="margin-top:10px">Aucune situation notée pour le moment.</p>';
-  return P.j.slice().reverse().slice(0,10).map(function(e,i){var idx=P.j.length-1-i;return '<div class="je"><small>'+esc(e.d)+'</small><div><b>Situation :</b> '+esc(e.s)+'</div>'+(e.r?'<div><b>Ce que j’ai ressenti ou fait :</b> '+esc(e.r)+'</div>':'')+(e.a?'<div><b>Ce qui m’a aidé, ou ce que je ferais autrement :</b> '+esc(e.a)+'</div>':'')+'<button class="btn ghost" style="margin-top:8px" data-jdel="'+idx+'">Supprimer</button></div>'}).join("");
-}
-function jrHtml(){
-  return '<label for="js" style="display:block;font-weight:800">Situation (quand, où, avec qui, ce qui s’est passé)</label><textarea id="js" placeholder="Ex. : Réunion de 14 h, trop de monde parlait en même temps…"></textarea>'
-   +'<label for="jr2" style="display:block;margin-top:8px;font-weight:800">Ce que j’ai ressenti ou fait</label><textarea id="jr2"></textarea>'
-   +'<label for="ja" style="display:block;margin-top:8px;font-weight:800">Ce qui m’a aidé, ou ce que je ferais autrement</label><textarea id="ja"></textarea>'
-   +'<div class="row" style="margin-top:10px"><button class="btn" data-jadd="1">Ajouter au carnet</button></div><div id="jrlist">'+jrListHtml()+'</div>';
-}
-function trackText(r){
-  var L=["MON SUIVI AU QUOTIDIEN",""];
-  var A=weekActions(r),dn=A.filter(function(a){return P.w[a.id]});
-  L.push("Actions de la semaine faites : "+(dn.length?dn.map(function(a){return a.t}).join(" ; "):"aucune")+".");
-  if((P.wt||"").trim())L.push("Mon engagement personnel : "+P.wt.trim());
-  L.push("");L.push("Suivi sur 14 jours (énergie / charge / humeur sur 10) :");
-  var any=false;for(var i=13;i>=0;i--){var d=dayKey(i),e=P.d[d];if(e){any=true;L.push("- "+d+" : "+(e.e!=null?e.e:"–")+" / "+(e.c!=null?e.c:"–")+" / "+(e.h!=null?e.h:"–")+(e.n?" · "+e.n:""))}}
-  if(!any)L.push("- aucune saisie");
-  L.push("");L.push("Carnet de situations :");
-  if(P.j.length)P.j.slice(-10).forEach(function(e){L.push("- "+e.d+" · Situation : "+e.s+(e.r?" · Ressenti/action : "+e.r:"")+(e.a?" · Aide/autrement : "+e.a:""))});else L.push("- aucune situation notée");
-  return L.join("\n");
-}
-function refreshCode(){var c=$("code");if(c)c.value=buildCode()}
-["click","input","change"].forEach(function(n){document.addEventListener(n,function(){setTimeout(refreshCode,50)})});
-document.addEventListener("click",function(ev){
-  var b=ev.target.closest("[data-jump],[data-jadd],[data-jdel],[data-wreset],#copyTrack,#copyRecap");if(!b)return;
-  if(b.hasAttribute("data-jump")){var el=$(b.getAttribute("data-jump"));if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
-  if(b.hasAttribute("data-wreset")){P.w={};P.wt="";save();var box=$("wkbox");if(box)box.innerHTML=wkHtml(recapNow());toast("Nouvelle semaine");return}
-  if(b.hasAttribute("data-jadd")){var s=($("js").value||"").trim();if(!s){toast("Décrivez d’abord la situation");return}P.j.push({d:today(),s:s,r:($("jr2").value||"").trim(),a:($("ja").value||"").trim()});save();$("jrbox").innerHTML=jrHtml();toast("Ajouté au carnet");return}
-  if(b.hasAttribute("data-jdel")){P.j.splice(parseInt(b.getAttribute("data-jdel"),10),1);save();var l=$("jrlist");if(l)l.innerHTML=jrListHtml();return}
-  if(b.id==="copyTrack"){var tm=document.createElement("textarea");tm.value=trackText(recapNow());tm.style.cssText="position:fixed;opacity:0;left:-9999px";document.body.appendChild(tm);copyText(tm.value,tm).then(function(){tm.remove()});return}
-  if(b.id==="copyRecap"){var r=recapNow(),tx=["MES CARACTÉRISTIQUES ET MES BESOINS (indicatifs, non diagnostiques)",""].concat(recapText(r),["","Besoins et pistes :"]);r.needs.forEach(function(n){tx.push("- "+n.t+" : "+n.how.join(" / "))});var tr=document.createElement("textarea");tr.value=tx.join("\n");tr.style.cssText="position:fixed;opacity:0;left:-9999px";document.body.appendChild(tr);copyText(tr.value,tr).then(function(){tr.remove()});return}
-});
-document.addEventListener("input",function(ev){
-  var t=ev.target;
-  if(t.hasAttribute&&t.hasAttribute("data-dk")){var k=t.getAttribute("data-dk"),d=today();P.d[d]=P.d[d]||{};P.d[d][k]=parseInt(t.value,10);var o=$("tv"+k);if(o)o.textContent=t.value+" / 10";save();var hb=$("histbox");if(hb)hb.innerHTML=histHtml();return}
-  if(t.hasAttribute&&t.hasAttribute("data-dn")){var d2=today();P.d[d2]=P.d[d2]||{};P.d[d2].n=t.value;save();return}
-  if(t.hasAttribute&&t.hasAttribute("data-wt")){P.wt=t.value;save()}
-});
-document.addEventListener("change",function(ev){
-  var t=ev.target;if(t.hasAttribute&&t.hasAttribute("data-wk")){var id=t.getAttribute("data-wk");if(t.checked)P.w[id]=1;else delete P.w[id];save();var r=recapNow(),A=weekActions(r),dn=A.filter(function(a){return P.w[a.id]}).length,c=$("wkcount");if(c)c.textContent=dn+" action"+(dn>1?"s":"")+" faite"+(dn>1?"s":"")+" sur "+A.length+" cette semaine. Choisissez-en deux ou trois, pas toutes."}
-});
-function renderResults(){
+
+
+/* ===== Restitution (document remis par le thérapeute) ===== */
+function restitHtml(){
   var n=nAnswered(),tot=ASK.length,H=hypVals(),ps=poleStat(),ts=timeStat();
   var rad=Object.keys(HYP).map(function(t){return {label:HYP[t],v:H[t]}});
   var ranked=Object.keys(HYP).filter(function(t){return H[t]!=null}).sort(function(a,b){return H[b]-H[a]});
@@ -837,13 +640,12 @@ function renderResults(){
     +bar("Difficulté à poser ses limites",mi(["REG06"]),"");
   var time=ts.hi?'<p>Parmi vos réponses « plutôt » ou « tout à fait » ('+ts.hi+'), <b>'+Math.round(ts.e/ts.hi*100)+' %</b> sont présentes depuis l’enfance et <b>'+Math.round(ts.m/ts.hi*100)+' %</b> dans plusieurs situations.</p><div class="bars"><div class="bar"><div class="lab"><span>Depuis l’enfance</span><span class="num">'+Math.round(ts.e/ts.hi*100)+' %</span></div><div class="tr"><i style="width:'+(ts.e/ts.hi*100)+'%"></i></div></div><div class="bar"><div class="lab"><span>Dans plusieurs situations</span><span class="num">'+Math.round(ts.m/ts.hi*100)+' %</span></div><div class="tr"><i style="width:'+(ts.m/ts.hi*100)+'%"></i></div></div></div><p class="keep">Ce qui est présent depuis longtemps et partout compte plus, pour votre thérapeute, que ce qui apparaît dans une période précise.</p>':'<p class="lead">Aucune réponse « plutôt » ou « tout à fait » à analyser.</p>';
   var h='';
-  h+='<section class="card stack"><h1 class="hero">Vos repères de fonctionnement</h1><p>'+n+' réponses sur '+tot+'.'+(n<tot*0.6?' Les graphiques sont partiels : vous pouvez revenir compléter vos réponses.':'')+'</p><div class="note"><b>À lire d’abord.</b> Ces graphiques décrivent comment vous vous êtes décrit(e) aujourd’hui. Ils ne mesurent pas votre intelligence et ne disent pas si vous avez un trouble. Une barre haute signale une intensité, pas un problème. Les repères verticaux marquent 1,5 (marqué) et 2,2 (très marqué).</div></section>';
+  h+='<section class="card stack"><h1 class="hero">Vos repères de fonctionnement</h1><p>'+n+' réponses sur '+tot+'.'+(n<tot*0.6?' Les graphiques sont partiels : certaines réponses manquent.':'')+'</p><div class="note"><b>À lire d’abord.</b> Ces graphiques décrivent comment vous vous êtes décrit(e) aujourd’hui. Ils ne mesurent pas votre intelligence et ne disent pas si vous avez un trouble. Une barre haute signale une intensité, pas un problème. Les repères verticaux marquent 1,5 (marqué) et 2,2 (très marqué).</div></section>';
   var RC=recapNow();
-  h+='<div class="jump"><button data-jump="mode">Mon mode d’emploi</button><button data-jump="recap">Mes caractéristiques</button><button data-jump="needs">Mes besoins</button><button data-jump="daily">Au quotidien</button></div>';
   var MS=modeEmploi(H,ps,ranked);window._ms=MS;
-  h+='<section class="card stack" id="mode"><h2>Mon mode d’emploi</h2><p class="lead">Une synthèse de votre fonctionnement global, écrite à la première personne, d’après vos réponses. Relisez-la : gardez ce qui vous ressemble, corrigez le reste, et discutez-en avec votre thérapeute.</p>'+modeHtml(MS)+'<div class="row"><button class="btn" id="copyMode">Copier mon mode d’emploi</button></div><p class="keep">C’est une description, pas un diagnostic. Elle dépend de la façon dont vous vous êtes décrit(e) aujourd’hui et peut évoluer.</p></section>';
+  h+='<section class="card stack" id="mode"><h2>Mon mode d’emploi</h2><p class="lead">Une synthèse de votre fonctionnement global, écrite à la première personne, d’après vos réponses. Relisez-la : gardez ce qui vous ressemble, corrigez le reste, et parlez-en en séance.</p>'+modeHtml(MS)+'<p class="keep">C’est une description, pas un diagnostic. Elle dépend de la façon dont vous vous êtes décrit(e) aujourd’hui et peut évoluer.</p></section>';
   h+='<section class="card stack" id="recap"><h2>Mes caractéristiques de fonctionnement</h2><p class="lead">Voici les caractéristiques décrites dans la littérature de pratique chez les adultes à haut potentiel (Micheau, Adda, test de Rocamora d’après Dąbrowski), et leur place dans vos réponses. Il n’est pas nécessaire qu’elles soient toutes présentes.</p><div class="note">'+recapSentence(RC)+' Ce portrait décrit un fonctionnement : il ne prouve pas un haut potentiel, que seul un bilan psychométrique réalisé par un professionnel peut établir.</div>'+recapCaracHtml(RC,esc)+'</section>';
-  h+='<section class="card stack" id="needs"><h2>Mes besoins fondamentaux</h2><p class="lead">Ce dont votre fonctionnement a besoin pour aller bien, d’après vos réponses. Touchez un titre pour voir pourquoi, comment y répondre et les signes quand ce besoin n’est pas comblé.</p>'+recapNeedsHtml(RC,8)+'<div class="row" style="margin-top:12px"><button class="btn ghost" id="copyRecap">Copier mes caractéristiques et mes besoins</button></div></section>';
+  h+='<section class="card stack" id="needs"><h2>Mes besoins fondamentaux</h2><p class="lead">Ce dont votre fonctionnement a besoin pour aller bien, d’après vos réponses. Touchez un titre pour voir pourquoi, comment y répondre et les signes quand ce besoin n’est pas comblé.</p>'+recapNeedsHtml(RC,8)+'</section>';
   h+='<section class="card fig"><h2>Vos cinq intensités</h2><p class="lead">Certaines personnes réagissent plus fort ou plus profondément aux stimulations, dans cinq domaines. Ce graphique montre où se situent les vôtres.</p>'+radarSvg(rad)+'<p style="margin-top:6px">'+top+'</p><div class="legendlist">'+leg+'</div><p class="keep">Une intensité élevée n’est ni bonne ni mauvaise. Elle décrit un fonctionnement, qu’on peut apprendre à apprivoiser.</p></section>';
   h+='<section class="card fig"><h2>Votre façon de penser</h2><p class="lead">Deux grandes façons d’aborder un problème : pas à pas, ou par vue d’ensemble et intuition.</p>'+pole+'<p class="keep">Ce curseur décrit un style, pas une qualité. Il peut bouger selon le contexte, la fatigue ou l’environnement.</p></section>';
   h+='<section class="card fig"><h2>Sensibilité et récupération</h2><p class="lead">Comment vos sens et vos émotions vous traversent, et ce qu’il vous faut pour vous remettre.</p><div class="bars">'+sens+'</div><p class="keep">Si plusieurs barres sont hautes, cela évoque une sensibilité élevée : un trait de personnalité, pas une maladie. Le stress, la fatigue ou des événements difficiles peuvent aussi l’amplifier.</p></section>';
@@ -852,13 +654,193 @@ function renderResults(){
   h+='<section class="card fig"><h2>Vos freins et vos protections</h2><p class="lead">Ce qui peut peser ou vous protéger au quotidien.</p><div class="bars">'+brakes+'</div><p class="keep">Ces éléments se travaillent. Les identifier est une première étape.</p></section>';
   h+='<section class="card fig"><h2>Depuis quand, et où ?</h2>'+time+'</section>';
   h+='<section class="card stack"><h2>Comprendre votre fonctionnement</h2><p class="lead">Quelques explications pour donner du sens à ces graphiques. Touchez un titre pour le déplier.</p>'+pedagoHtml(H,ps,ranked)+'</section>';
-  h+='<section class="card stack"><h2>Pistes pour vous accompagner</h2><p class="lead">Des exercices et des lectures choisis d’après vos réponses. Ils sont encore assez généraux : plus vous aurez donné d’exemples, plus votre thérapeute pourra les adapter à votre situation. Essayez-en un ou deux, pas tout à la fois.</p>'+pistesHtml(H,ps,ranked)+'</section>';
-  h+='<section class="card stack" id="daily"><h2>Au quotidien : mon plan et mon suivi</h2><p class="lead">Ce questionnaire sert aussi d’outil de tous les jours. Ces trois outils restent sur votre appareil, mais ils sont aussi ajoutés au code que vous transmettez à votre thérapeute (en bas de page) : recopiez ce code avant chaque séance. Reprenez-les chaque semaine.</p><h3 style="margin-top:14px">Ma semaine</h3><div class="wk" id="wkbox">'+wkHtml(RC)+'</div><h3 style="margin-top:22px">Mon suivi du jour</h3><div class="trk" id="trkbox">'+trkHtml()+'</div><h3 style="margin-top:22px">Mon carnet de situations</h3><p class="lead">Noter une situation vécue aide à repérer vos déclencheurs, ce qui vous aide, et fournit des exemples précieux pour votre thérapeute.</p><div class="jr" id="jrbox">'+jrHtml()+'</div><div class="row" style="margin-top:16px"><button class="btn" id="copyTrack">Copier mon suivi et mon carnet</button></div></section>';
-  var hiN=0,hiX=0;ASK.forEach(function(q){var a=P.a[q[0]];if(a&&typeof a.s==="number"&&a.s>=2){hiN++;if((P.n[q[0]]||"").trim())hiX++}});
-  h+='<section class="card stack"><h2>Vos exemples</h2><p>'+hiX+' réponse'+(hiX>1?"s":"")+' « plutôt » ou « tout à fait » sur '+hiN+' sont illustrée'+(hiX>1?"s":"")+' par un exemple vécu.</p>'+(hiN&&hiX<hiN?'<div class="note ex-note">Plus vous donnez d’exemples, mieux l’analyse et les recommandations peuvent être personnalisées. Les exemples sont ce qui donne du sens aux graphiques. Si vous avez un peu de temps, revenez en ajouter, ou gardez-les pour en parler avec votre thérapeute.</div>':'')+'</section>';
+  h+='<section class="card stack"><h2>Pistes pour vous accompagner</h2><p class="lead">Des exercices et des lectures choisis d’après vos réponses. À adapter avec votre thérapeute. Essayez-en un ou deux, pas tout à la fois.</p>'+pistesHtml(H,ps,ranked)+'</section>';
   h+='<section class="card stack"><h2>Ce qui n’est pas dans les graphiques</h2><p>Vos réponses sur l’attention, les relations, l’humeur, la santé et votre histoire ne produisent pas de graphique. Ce sont des sujets délicats, qui se lisent avec un professionnel plutôt que seul(e) devant un écran. Votre thérapeute les verra et en parlera avec vous.</p></section>';
+  return h;
+}
+
+
+
+var KEY="douance-patient-v1";
+var PAGES=[
+ {t:"Où en êtes-vous en ce moment ?",i:"Quelques repères sur votre état actuel. Prenez le temps qu’il faut.",d:["Contexte","Sécurité"]},
+ {t:"Enfance et parcours",i:"Pensez à votre enfance et à votre scolarité. Répondez d’après vos souvenirs ou ce que votre entourage vous en a dit.",d:["Développement"]},
+ {t:"Comprendre et apprendre",i:"Votre façon de comprendre, de retenir et de vous concentrer.",d:["Cognition"]},
+ {t:"Curiosité et imagination",i:"Votre rapport aux idées, aux images et aux histoires.",d:["Intellectuel","Imaginatif"]},
+ {t:"Énergie et corps",i:"Votre énergie, votre besoin de mouvement, votre rythme.",d:["Psychomoteur"]},
+ {t:"Sensibilité et émotions",i:"Vos sens, vos émotions, votre manière de réagir à ce qui vous entoure.",d:["Sensoriel","Émotionnel"]},
+ {t:"Façon de penser",i:"Pour chaque ligne, placez-vous entre les deux façons de faire. Il n’y a pas de meilleure position : la plupart des gens bougent selon les situations.",d:["Style"]},
+ {t:"Valeurs et élan intérieur",i:"Ce qui vous pousse, ce qui compte pour vous.",d:["Sens et valeurs"]},
+ {t:"Exigence, rôle et récupération",i:"Votre rapport à l’exigence, aux autres et au repos.",d:["Régulation"]},
+ {t:"Attention et relations",i:"Votre attention au quotidien et votre manière d’aborder les autres.",d:["TDAH","TSA"]},
+ {t:"Santé et vécu",i:"Quelques éléments sur votre santé et votre histoire. Répondez seulement à ce que vous souhaitez partager.",d:["Comorbidités"]}
+];
+var LABELS=["Pas du tout","Un peu","Plutôt","Tout à fait"];
+function fresh(){return {s:0,ok:false,i:{nom:"",motif:"",decl:"",fam:"",st0:null,st1:null,feel:"",story:""},a:{},p:{},n:{},w:{},wt:"",wd:"",d:{},j:[]}}
+var P=fresh();
+try{var raw=localStorage.getItem(KEY);if(raw){var pp=JSON.parse(raw);if(pp&&pp.a)P=Object.assign(fresh(),pp);P.i=Object.assign(fresh().i,P.i||{})}}catch(e){}
+var saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}},250)}
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function avg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
+function f1(n){return n==null?"–":n.toFixed(1).replace(".",",")}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on")},1900)}
+function today(){return new Date().toISOString().slice(0,10)}
+
+/* items répondables par le patient */
+function pageItems(pg){return ASK.filter(function(q){return pg.d.indexOf(q[1])>=0})}
+var LAST=PAGES.length+1,RES=PAGES.length+2;
+
+function safetyOn(){var a=P.a.SEC02,b=P.a.SEC01;return !!((a&&a.s>=1)||(b&&b.s>=2))}
+function sosHtml(){
+  return '<div class="note alert sos" role="alert"><b>Vous n’avez pas à rester seul(e) avec cela.</b> En France, le 3114 est le numéro national de prévention du suicide : gratuit, joignable 24h/24 et 7j/7. En cas de danger immédiat, appelez le 15 ou le 112. Parlez-en aussi à votre thérapeute dès que possible, sans attendre la prochaine séance.</div>';
+}
+function updateChrome(){
+  var n=nAnswered(),tot=ASK.length;
+  $("progFill").style.width=Math.round(n/tot*100)+"%";
+  $("stepTxt").textContent=P.s===0?"Accueil":(P.s<=PAGES.length?"Partie "+P.s+"/"+PAGES.length:(P.s===LAST?"Dernière étape":"Terminé"))+" · "+n+"/"+tot+" réponses";
+  var on=safetyOn();$("sosSlot").innerHTML=on?sosHtml():"";
+  if(on&&!updateChrome._on){try{$("sosSlot").scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}}
+  updateChrome._on=on;updateNudge();
+}
+
+/* ---------- Rendu ---------- */
+function stressBtns(key){
+  var v=P.i[key],b="";for(var k=0;k<=10;k++)b+='<button type="button" data-st="'+key+':'+k+'" aria-pressed="'+(v===k)+'">'+k+'</button>';
+  return '<div class="stress" role="group">'+b+'</div>';
+}
+function renderWelcome(){
+  $("view").innerHTML=
+  '<section class="card stack"><p class="eyebrow">Exploration du fonctionnement</p><h1 class="hero">Mieux comprendre comment vous fonctionnez</h1>'
+  +'<p>Ce questionnaire décrit votre façon de penser, de ressentir et de réagir : vos intensités, votre sensibilité, votre rythme. À la fin, vous obtenez un code à transmettre à votre thérapeute. C’est lui ou elle qui analysera vos réponses et vous restituera les résultats en séance : ils ne s’affichent pas ici.</p>'
+  +'<div class="note"><b>Ce que ce n’est pas.</b> Ce n’est ni un test d’intelligence, ni un diagnostic. Il n’est pas validé scientifiquement. Les résultats sont des repères que votre thérapeute vous présentera et interprétera avec vous.</div>'
+  +'<div class="note ex-note"><b>Les exemples comptent plus que les chiffres.</b> Quand vous répondez « Plutôt » ou « Tout à fait », racontez une situation vécue : quand, où, avec qui, ce qui s’est passé. Une ou deux phrases suffisent. C’est ce qui permettra à votre thérapeute de comprendre vraiment votre fonctionnement.<br><br><b>Plus vous donnez d’exemples, mieux votre analyse et vos recommandations pourront être personnalisées.</b> Sans exemples, vous n’obtiendrez que des repères généraux.</div>'
+  +'<ul class="plain"><li>Comptez 30 à 40 minutes. Vous pouvez faire une pause : vos réponses sont gardées sur cet appareil.</li><li>Répondez spontanément, il n’y a pas de bonne réponse.</li><li>Vous pouvez laisser une question sans réponse.</li></ul>'
+  +'<p class="lead">Si vous traversez un moment très difficile : en France, le 3114 (24h/24, gratuit) ou le 15 / 112 en urgence.</p></section>'
+  +'<section class="card stack"><h2>Pour commencer</h2>'
+  +'<div class="fld"><label for="i-nom">Votre prénom ou vos initiales</label><input id="i-nom" data-i="nom" value="'+esc(P.i.nom)+'" autocomplete="off"></div>'
+  +'<div class="fld"><label for="i-motif">'+esc(QI.CTX01[4])+'</label><textarea id="i-motif" data-i="motif">'+esc(P.i.motif)+'</textarea></div>'
+  +'<div class="fld"><label for="i-decl">'+esc(QI.CTX02[4])+'</label><textarea id="i-decl" data-i="decl">'+esc(P.i.decl)+'</textarea></div>'
+  +'<div class="fld"><label for="i-fam">'+esc(QI.CTX05[4])+'</label><textarea id="i-fam" data-i="fam">'+esc(P.i.fam)+'</textarea></div>'
+  +'<div class="fld"><label>Votre niveau de stress en ce moment, de 0 (aucun) à 10 (maximal)</label>'+stressBtns("st0")+'</div>'
+  +'<label class="check"><input type="checkbox" id="consent"'+(P.ok?" checked":"")+'><span>J’ai compris que ce questionnaire ne pose pas de diagnostic et que mes réponses seront lues avec mon thérapeute.</span></label>'
+  +'<div class="row"><button class="btn" id="start"'+(P.ok?"":" disabled")+'>Commencer</button></div></section>';
+}
+function itemH(q){
+  var id=q[0];
+  if(POLE_IDS[id]){
+    var v=P.p[id],vals=[-1,-0.5,0,0.5,1];
+    var b=vals.map(function(x,k){return '<button type="button" data-pole="'+x+'" aria-pressed="'+(v===x)+'" aria-label="Position '+(k+1)+' sur 5">'+(k+1)+'</button>'}).join("");
+    return '<article class="item" data-id="'+id+'"><p class="stmt">Où vous situez-vous ?</p><div class="pends"><span>'+esc(q[7])+'</span><span>'+esc(q[8])+'</span></div><div class="poles">'+b+'</div>'+exH(id)+'</article>';
+  }
+  var a=P.a[id]||{};
+  var sb=LABELS.map(function(l,k){return '<button type="button" data-v="'+k+'" aria-pressed="'+(a.s===k)+'">'+l+'</button>'}).join("");
+  var show=typeof a.s==="number"&&a.s>=1;
+  var fl='<div class="flags"'+(show?"":" hidden")+'><label><input type="checkbox" data-flag="e"'+(a.e?" checked":"")+'>Depuis l’enfance</label><label><input type="checkbox" data-flag="m"'+(a.m?" checked":"")+'>Dans plusieurs situations (travail, famille, amis…)</label><label><input type="checkbox" data-flag="g"'+(a.g?" checked":"")+'>Cela me gêne au quotidien</label></div>';
+  return '<article class="item" data-id="'+id+'"><p class="stmt">'+esc(q[4])+'</p><div class="scale" role="group" aria-label="Dans quelle mesure cela vous correspond-il ?">'+sb+'</div>'+fl+exH(id,a.s>=2)+'</article>';
+}
+function exH(id,need){var t=P.n[id]||"";return '<details class="ex"'+((t||need)?" open":"")+'><summary>'+(need?"Un exemple vécu ? (recommandé)":"Ajouter un exemple (facultatif)")+'</summary><textarea data-note="1" placeholder="Quand, où, avec qui, ce qui s’est passé…" aria-label="Exemple concret">'+esc(t)+'</textarea></details>'}
+function updateNudge(){
+  var el=$("nudge");if(!el)return;
+  var pg=PAGES[P.s-1];if(!pg){el.hidden=true;return}
+  var c=pageItems(pg).filter(function(q){var a=P.a[q[0]];return a&&typeof a.s==="number"&&a.s>=2&&!(P.n[q[0]]||"").trim()}).length;
+  el.hidden=!c;
+  if(c)el.innerHTML="<b>"+c+" réponse"+(c>1?"s":"")+" « plutôt » ou « tout à fait » sans exemple sur cette page.</b> Une situation vécue, même courte, aide beaucoup votre thérapeute : elle vaut plus que le chiffre.";
+}
+function renderPage(k){
+  var pg=PAGES[k-1];
+  var h='<section class="card stack"><p class="lead">Partie '+k+' sur '+PAGES.length+'</p><h2>'+esc(pg.t)+'</h2><p class="lead">'+esc(pg.i)+'</p>'
+    +(k!==7?'<p class="lead"><b>Dans quelle mesure cela vous correspond-il ?</b> Pas du tout · Un peu · Plutôt · Tout à fait. Si c’est le cas, précisez depuis quand et dans quels contextes.</p>':'')+'</section>';
+  h+='<div class="items">'+pageItems(pg).map(itemH).join("")+'</div>';
+  h+='<div class="note ex-note" id="nudge" hidden></div>';
+  h+='<div class="pager"><button class="btn ghost" data-nav="-1">← Précédent</button><button class="btn" data-nav="1">'+(k===PAGES.length?"Dernière étape →":"Suivant →")+'</button></div>';
+  $("view").innerHTML=h;
+}
+function renderLast(){
+  $("view").innerHTML='<section class="card stack"><h2>Pour terminer</h2><p class="lead">Deux questions ouvertes, sans bonne réponse. Vous pouvez les passer.</p>'
+  +'<div class="fld"><label for="i-story">Racontez l’histoire d’une cheminée. Commencez par ce que vous voulez et arrêtez-vous quand la fin vous convient.</label><textarea id="i-story" data-i="story" style="min-height:140px">'+esc(P.i.story)+'</textarea></div>'
+  +'<div class="fld"><label for="i-feel">'+esc(QI.CTX06[4])+'</label><textarea id="i-feel" data-i="feel">'+esc(P.i.feel)+'</textarea></div>'
+  +'<div class="fld"><label>Votre niveau de stress maintenant, de 0 à 10</label>'+stressBtns("st1")+'</div></section>'
+  +'<div class="pager"><button class="btn ghost" data-nav="-1">← Précédent</button><button class="btn" data-nav="1">Terminer →</button></div>';
+}
+
+function buildCode(){
+  var o={v:1,t:today(),i:{nom:P.i.nom,motif:P.i.motif},a:{},p:{},n:{}};
+  Object.keys(P.a).forEach(function(id){var a=P.a[id];if(a&&typeof a.s==="number")o.a[id]=[a.s,a.e?1:0,a.m?1:0,a.g?1:0]});
+  Object.keys(P.p).forEach(function(id){if(typeof P.p[id]==="number")o.p[id]=P.p[id]});
+  Object.keys(P.n).forEach(function(id){if(P.n[id])o.n[id]=P.n[id]});
+  if(P.i.motif)o.n.CTX01=P.i.motif;
+  if(P.i.decl)o.n.CTX02=P.i.decl;
+  if(P.i.fam)o.n.CTX05=P.i.fam;
+  var st=[];if(P.i.st0!=null)st.push("Stress au début : "+P.i.st0+"/10");if(P.i.st1!=null)st.push("Stress à la fin : "+P.i.st1+"/10");
+  if(st.length)o.n.CTX03=st.join(" ; ");
+  if(P.i.feel||P.i.st1!=null)o.n.CTX06=(P.i.feel||"")+(P.i.st1!=null?" (stress "+P.i.st1+"/10)":"");
+  if(P.i.story)o.n.PRO09="Récit du patient : "+P.i.story;
+  try{var q={w:[],wt:"",d:{},j:[]};
+    for(var i=13;i>=0;i--){var dk=dayKey(i),e=P.d[dk];if(e&&(typeof e.e==="number"||typeof e.c==="number"||typeof e.h==="number"||e.n))q.d[dk]=[e.e==null?null:e.e,e.c==null?null:e.c,e.h==null?null:e.h,(e.n||"").slice(0,300)]}
+    P.j.slice(-10).forEach(function(x){q.j.push([x.d,x.s.slice(0,600),(x.r||"").slice(0,400),(x.a||"").slice(0,400)])});
+    if(q.w.length||q.wt||Object.keys(q.d).length||q.j.length)o.q=q}catch(er){}
+  return enc(o);
+}
+function dayKey(off){var d=new Date();d.setDate(d.getDate()-off);return d.toISOString().slice(0,10)}
+function histHtml(){
+  var days=[];for(var i=13;i>=0;i--)days.push(dayKey(i));
+  var row=function(k,l,c){var bars=days.map(function(d){var e=P.d[d];var v=e&&typeof e[k]==="number"?e[k]:null;return v==null?'<i class="n" title="'+d+' : pas de saisie" style="height:6%"></i>':'<i title="'+d+' : '+v+'/10" style="height:'+Math.max(6,v*10)+'%"></i>'}).join("");return '<div><b style="font-size:14px">'+l+'</b><div class="hr '+c+'">'+bars+'</div></div>'};
+  var vals={e:[],c:[],h:[]};days.slice(7).forEach(function(d){var e=P.d[d];if(e)["e","c","h"].forEach(function(k){if(typeof e[k]==="number")vals[k].push(e[k])})});
+  var av=function(a){return a.length?f1(avg(a)):"–"};
+  var nb=days.filter(function(d){return P.d[d]}).length;
+  return '<div class="hist">'+row("e","Énergie","e")+row("c","Charge (sensorielle, émotionnelle, mentale)","c")+row("h","Humeur","h")+'<p class="ht">Moyennes des 7 derniers jours : énergie '+av(vals.e)+', charge '+av(vals.c)+', humeur '+av(vals.h)+' (sur 10). '+(nb<4?"Avec quelques jours de plus, vous verrez apparaître vos rythmes.":"Regardez ce qui s’est passé les jours où la charge était haute et l’énergie basse.")+'</p></div>';
+}
+function trkHtml(){
+  var e=P.d[today()]||{};
+  var sl=function(k,l,def){var v=typeof e[k]==="number"?e[k]:def;return '<div class="sl"><label for="tk'+k+'"><span>'+l+'</span><b id="tv'+k+'">'+(typeof e[k]==="number"?e[k]:"–")+' / 10</b></label><input id="tk'+k+'" type="range" min="0" max="10" step="1" value="'+v+'" data-dk="'+k+'"></div>'};
+  return sl("e","Mon énergie aujourd’hui",5)+sl("c","Ma charge (bruit, émotions, pensées, sollicitations)",5)+sl("h","Mon humeur",5)
+   +'<label for="tkn" style="display:block;margin-top:14px;font-weight:800">Ce qui m’a donné de l’énergie, ce qui m’en a pris</label><textarea id="tkn" data-dn="1" placeholder="Une ou deux phrases suffisent.">'+esc(e.n||"")+'</textarea><div id="histbox">'+histHtml()+'</div>';
+}
+function jrListHtml(){
+  if(!P.j.length)return '<p class="lead" style="margin-top:10px">Aucune situation notée pour le moment.</p>';
+  return P.j.slice().reverse().slice(0,10).map(function(e,i){var idx=P.j.length-1-i;return '<div class="je"><small>'+esc(e.d)+'</small><div><b>Situation :</b> '+esc(e.s)+'</div>'+(e.r?'<div><b>Ce que j’ai ressenti ou fait :</b> '+esc(e.r)+'</div>':'')+(e.a?'<div><b>Ce qui m’a aidé, ou ce que je ferais autrement :</b> '+esc(e.a)+'</div>':'')+'<button class="btn ghost" style="margin-top:8px" data-jdel="'+idx+'">Supprimer</button></div>'}).join("");
+}
+function jrHtml(){
+  return '<label for="js" style="display:block;font-weight:800">Situation (quand, où, avec qui, ce qui s’est passé)</label><textarea id="js" placeholder="Ex. : Réunion de 14 h, trop de monde parlait en même temps…"></textarea>'
+   +'<label for="jr2" style="display:block;margin-top:8px;font-weight:800">Ce que j’ai ressenti ou fait</label><textarea id="jr2"></textarea>'
+   +'<label for="ja" style="display:block;margin-top:8px;font-weight:800">Ce qui m’a aidé, ou ce que je ferais autrement</label><textarea id="ja"></textarea>'
+   +'<div class="row" style="margin-top:10px"><button class="btn" data-jadd="1">Ajouter au carnet</button></div><div id="jrlist">'+jrListHtml()+'</div>';
+}
+function trackText(r){
+  var L=["MON SUIVI AU QUOTIDIEN",""];
+  L.push("");L.push("Suivi sur 14 jours (énergie / charge / humeur sur 10) :");
+  var any=false;for(var i=13;i>=0;i--){var d=dayKey(i),e=P.d[d];if(e){any=true;L.push("- "+d+" : "+(e.e!=null?e.e:"–")+" / "+(e.c!=null?e.c:"–")+" / "+(e.h!=null?e.h:"–")+(e.n?" · "+e.n:""))}}
+  if(!any)L.push("- aucune saisie");
+  L.push("");L.push("Carnet de situations :");
+  if(P.j.length)P.j.slice(-10).forEach(function(e){L.push("- "+e.d+" · Situation : "+e.s+(e.r?" · Ressenti/action : "+e.r:"")+(e.a?" · Aide/autrement : "+e.a:""))});else L.push("- aucune situation notée");
+  return L.join("\n");
+}
+function refreshCode(){var c=$("code");if(c)c.value=buildCode()}
+["click","input","change"].forEach(function(n){document.addEventListener(n,function(){setTimeout(refreshCode,50)})});
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest("[data-jump],[data-jadd],[data-jdel],#copyTrack");if(!b)return;
+  if(b.hasAttribute("data-jump")){var el=$(b.getAttribute("data-jump"));if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(b.hasAttribute("data-jadd")){var s=($("js").value||"").trim();if(!s){toast("Décrivez d’abord la situation");return}P.j.push({d:today(),s:s,r:($("jr2").value||"").trim(),a:($("ja").value||"").trim()});save();$("jrbox").innerHTML=jrHtml();toast("Ajouté au carnet");return}
+  if(b.hasAttribute("data-jdel")){P.j.splice(parseInt(b.getAttribute("data-jdel"),10),1);save();var l=$("jrlist");if(l)l.innerHTML=jrListHtml();return}
+  if(b.id==="copyTrack"){var tm=document.createElement("textarea");tm.value=trackText(recapNow());tm.style.cssText="position:fixed;opacity:0;left:-9999px";document.body.appendChild(tm);copyText(tm.value,tm).then(function(){tm.remove()});return}
+});
+document.addEventListener("input",function(ev){
+  var t=ev.target;
+  if(t.hasAttribute&&t.hasAttribute("data-dk")){var k=t.getAttribute("data-dk"),d=today();P.d[d]=P.d[d]||{};P.d[d][k]=parseInt(t.value,10);var o=$("tv"+k);if(o)o.textContent=t.value+" / 10";save();var hb=$("histbox");if(hb)hb.innerHTML=histHtml();return}
+  if(t.hasAttribute&&t.hasAttribute("data-dn")){var d2=today();P.d[d2]=P.d[d2]||{};P.d[d2].n=t.value;save();return}
+  if(t.hasAttribute&&t.hasAttribute("data-wt")){P.wt=t.value;save()}
+});
+
+function renderResults(){
+  var n=nAnswered(),tot=ASK.length;
+  var h='<section class="card stack"><h1 class="hero">Merci, vous avez terminé</h1><p>'+n+' réponses sur '+tot+'.'+(n<tot*0.6?' Plusieurs réponses manquent : vous pouvez revenir les compléter avant d’envoyer votre code.':'')+'</p><div class="note"><b>Et maintenant ?</b> Vos réponses sont analysées par votre thérapeute, qui vous restituera les résultats en séance et en parlera avec vous. Pour votre sécurité, et pour que ces résultats soient bien compris, ils ne s’affichent pas ici.</div></section>';
+  var hiN=0,hiX=0;ASK.forEach(function(q){var a=P.a[q[0]];if(a&&typeof a.s==="number"&&a.s>=2){hiN++;if((P.n[q[0]]||"").trim())hiX++}});
+  h+='<section class="card stack"><h2>Vos exemples</h2><p>'+hiX+' réponse'+(hiX>1?"s":"")+' « plutôt » ou « tout à fait » sur '+hiN+' sont illustrée'+(hiX>1?"s":"")+' par un exemple vécu.</p>'+(hiN&&hiX<hiN?'<div class="note ex-note">Plus vous donnez d’exemples, mieux votre thérapeute pourra personnaliser l’analyse et les recommandations. Vous pouvez revenir en ajouter avant d’envoyer votre code.</div>':'')+'</section>';
   var code=buildCode();
-  h+='<section class="card stack"><h2>Transmettre mes réponses à mon thérapeute</h2><p>Copiez le code ci-dessous et collez-le dans un message ou un e-mail à votre thérapeute. Il contient vos réponses, vos exemples et votre suivi au quotidien (semaine, énergie, carnet de situations), pas vos graphiques.</p><textarea id="code" class="code" readonly aria-label="Code à transmettre">'+esc(code)+'</textarea><div class="row"><button class="btn" id="copyCode">Copier le code</button><button class="btn ghost" id="copySum">Copier mon résumé en texte</button></div></section>';
+  h+='<section class="card stack"><h2>Transmettre mes réponses à mon thérapeute</h2><p>Copiez le code ci-dessous et envoyez-le à votre thérapeute, de préférence par un moyen sécurisé. Il contient vos réponses, vos exemples et votre suivi au quotidien. Il ne contient aucun résultat.</p><textarea id="code" class="code" readonly aria-label="Code à transmettre">'+esc(code)+'</textarea><div class="row"><button class="btn" id="copyCode">Copier le code</button></div></section>';
+  h+='<section class="card stack" id="daily"><h2>En attendant la séance</h2><p class="lead">Deux outils facultatifs pour repérer ce qui vous fatigue et ce qui vous aide. Ils restent sur votre appareil et sont ajoutés au code : recopiez-le avant la séance.</p><h3 style="margin-top:14px">Mon suivi du jour</h3><div class="trk" id="trkbox">'+trkHtml()+'</div><h3 style="margin-top:22px">Mon carnet de situations</h3><p class="lead">Noter une situation vécue (quand, où, ce qui s’est passé, ce qui a aidé) fournit des exemples précieux pour votre thérapeute.</p><div class="jr" id="jrbox">'+jrHtml()+'</div></section>';
   h+='<div class="pager"><button class="btn ghost" data-nav="-1">← Modifier mes réponses</button><button class="btn danger" id="wipe">Effacer mes réponses de cet appareil</button></div>';
   $("view").innerHTML=h;
 }
@@ -900,8 +882,6 @@ document.addEventListener("click",function(ev){
   if((b=t.closest("[data-nav]"))){go(P.s+parseInt(b.getAttribute("data-nav"),10));return}
   if(t.id==="start"){go(1);return}
   if(t.id==="copyCode"){copyText($("code").value,$("code"));return}
-  if(t.id==="copyMode"){var tm=document.createElement("textarea");tm.value=modeText(modeEmploi(hypVals(),poleStat(),Object.keys(HYP).filter(function(k){return hypVals()[k]!=null}).sort(function(a,b){return hypVals()[b]-hypVals()[a]})));tm.style.cssText="position:fixed;opacity:0;left:-9999px";document.body.appendChild(tm);copyText(tm.value,tm).then(function(){tm.remove()});return}
-  if(t.id==="copySum"){var tmp=document.createElement("textarea");tmp.value=summaryText();tmp.style.cssText="position:fixed;opacity:0;left:-9999px";document.body.appendChild(tmp);copyText(tmp.value,tmp).then(function(){tmp.remove()});return}
   if(t.id==="wipe"){
     if(!wipeArmed){wipeArmed=true;t.textContent="Confirmer l’effacement";setTimeout(function(){wipeArmed=false;if($("wipe"))$("wipe").textContent="Effacer mes réponses de cet appareil"},4000);return}
     P=fresh();try{localStorage.removeItem(KEY)}catch(e){}go(0);toast("Réponses effacées");return}
