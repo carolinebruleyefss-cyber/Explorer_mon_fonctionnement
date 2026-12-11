@@ -193,6 +193,16 @@ footer textarea{width:100%;min-height:90px;margin-top:8px;background:var(--surfa
 .nd p{margin-top:10px}.nd .tips{margin:10px 0 0 18px;padding:0}.nd .tips li{margin-top:6px}.nd .keep{font-size:14px;color:var(--muted);border-left:3px solid var(--line);padding-left:12px}
 .rc-grid2{display:grid;gap:18px}@media(min-width:900px){.rc-grid2{grid-template-columns:1fr 1fr;align-items:start}}
 table.suivi{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}table.suivi th,table.suivi td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+
+.patchip{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:var(--accent-soft);border:0;border-radius:12px;padding:8px 14px;font-weight:600;font-size:14px;text-align:left;cursor:pointer;color:var(--ink);margin-top:8px}
+.patchip span:last-child{font-size:12.5px;color:var(--accent);white-space:nowrap}
+.pat.cur{border-color:var(--accent)}
+.seslist{display:flex;flex-direction:column;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.ses{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ses.on{border-color:var(--accent)}
+
+.stack{display:flex;flex-direction:column;gap:14px}
+.tag{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:1px 9px;font-size:11.5px;font-weight:600;vertical-align:middle}
 </style>
 
 </head>
@@ -204,7 +214,9 @@ table.suivi{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}ta
   </div>
   <div class="prog"><span id="progtxt" class="num"></span><div class="track"><div class="fill" id="progfill"></div></div><span id="etay"></span></div>
   <div id="alertbar" class="alertbar" hidden></div>
+  <button class="patchip" id="bPat" aria-label="Changer de patient ou de séance"><span id="patlbl"></span><span aria-hidden="true">Patients ›</span></button>
   <nav class="tabs" id="tabs" aria-label="Vues">
+    <button data-tab="patients">Patients</button>
     <button data-tab="entretien">Entretien</button>
     <button data-tab="resultats">Résultats</button>
     <button data-tab="restitution">Restitution</button>
@@ -221,7 +233,7 @@ table.suivi{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}ta
     <button class="btn ghost" id="bExport">Copier la sauvegarde</button>
     <button class="btn ghost" id="bImport">Restaurer depuis le texte ci-dessous</button>
     <button class="btn ghost" id="bExample">Charger un dossier exemple</button>
-    <button class="btn danger" id="bReset">Nouveau dossier</button>
+    <button class="btn danger" id="bReset">Nouveau patient</button>
   </div>
   <textarea id="bk" aria-label="Sauvegarde du dossier (JSON)" placeholder="La sauvegarde du dossier apparaît ici. Collez un texte de sauvegarde puis cliquez sur Restaurer."></textarea>
 </footer>
@@ -447,12 +459,12 @@ function recapSentence(r){
   else s+="Peu de traits ressortent : ces réponses ne suffisent pas à évoquer ce fonctionnement, ce qui n’enlève rien à ce que vous vivez.";
   return s;
 }
-function recapCaracHtml(r,esc){
+function recapCaracHtml(r,esc,onlyOn){
   var on=r.carac.filter(function(c){return c.v!=null&&c.v>=1.5}).sort(function(a,b){return b.v-a.v});
   var off=r.carac.filter(function(c){return !(c.v!=null&&c.v>=1.5)});
   var card=function(c,hi){return '<div class="rc'+(hi?' on':'')+'"><span class="lv">'+recapWord(c.v)+(c.v!=null?' · '+c.v.toFixed(1).replace(".",",")+' / 3':'')+'</span><h4>'+c.t+'</h4><p>'+c.d+'</p><div class="tr"><i style="width:'+Math.max(0,Math.min(100,(c.v||0)/3*100))+'%"></i></div></div>'};
   var h='<div class="rc-grid">'+(on.length?on.map(function(c){return card(c,1)}).join(""):'<p>Aucune caractéristique ne dépasse nettement le repère de 1,5.</p>')+'</div>';
-  if(off.length)h+='<details class="rc-more"><summary>Moins marquées dans les réponses ('+off.length+')</summary><div class="rc-grid">'+off.map(function(c){return card(c,0)}).join("")+'</div></details>';
+  if(off.length&&!onlyOn)h+='<details class="rc-more"><summary>Moins marquées dans les réponses ('+off.length+')</summary><div class="rc-grid">'+off.map(function(c){return card(c,0)}).join("")+'</div></details>';
   return h;
 }
 function recapNeedsHtml(r,max){
@@ -556,7 +568,7 @@ var PISTES={
 };
 function pistesHtml(H,ps,ranked){
   var g=function(t){return H[t]!=null&&H[t]>=1.5};
-  var x={psy:g("psy"),sen:g("sen"),emo:g("emo"),int:g("int"),ima:g("ima"),any:true};
+  var x={psy:g("psy"),sen:g("sen"),emo:g("emo"),int:g("int"),ima:g("ima")};x.any=x.psy||x.sen||x.emo||x.int||x.ima;
   var m=function(ids){var v=mi(ids);return v!=null&&v>=1.5};
   x.brk=m(["REG01","REG02","REG03","REG08","REG09"]);x.imp=m(["ENT05","REG05"]);x.mask=m(["REG04","REG12"]);
   x.rec=m(["SEN04","REG07"]);x.lim=m(["REG06"]);x.emp=m(["SEN06","EMO05"]);
@@ -729,10 +741,45 @@ var KEY="reperage-douance-v1";
 /* ---------- État ---------- */
 function today(){return new Date().toISOString().slice(0,10)}
 function fresh(){return {pt:{nom:"",date:today(),ther:"",motif:""},a:{},psy:{},cr:{text:"",manual:false},ex:false}}
-var S=fresh();
-try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.a)S=Object.assign(fresh(),p)}}catch(e){}
+var KEY2="reperage-douance-v2";
+function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4)}
+function normS(p){return Object.assign(fresh(),(p&&p.a)?p:{})}
+var DB={pts:[],cur:null},S=fresh();
+function findP(id){for(var i=0;i<DB.pts.length;i++)if(DB.pts[i].id===id)return DB.pts[i];return null}
+function findSes(c){if(!c)return null;var p=findP(c.p);if(!p)return null;for(var i=0;i<p.ses.length;i++)if(p.ses[i].id===c.s)return p.ses[i];return null}
+function curP(){return DB.cur?findP(DB.cur.p):null}
+function ensureCur(){
+  if(!DB.pts.length){var np=uid(),ns=uid();DB.pts.push({id:np,ses:[{id:ns,S:fresh()}]});DB.cur={p:np,s:ns}}
+  else if(!findSes(DB.cur)){var q=DB.pts[0];DB.cur={p:q.id,s:q.ses[q.ses.length-1].id}}
+  S=findSes(DB.cur).S;
+}
+function loadDB(){
+  try{var r=localStorage.getItem(KEY2);if(r){var d=JSON.parse(r);if(d&&d.pts&&d.pts.length){d.pts.forEach(function(p){p.ses=(p.ses||[]).map(function(x){return {id:x.id||uid(),S:normS(x.S)}})});DB=d}}}catch(e){}
+  if(!DB.pts.length){
+    var old=null;try{var r1=localStorage.getItem(KEY);if(r1){var p1=JSON.parse(r1);if(p1&&p1.a)old=p1}}catch(e){}
+    var pid=uid(),sid=uid();DB={pts:[{id:pid,ses:[{id:sid,S:normS(old)}]}],cur:{p:pid,s:sid}};
+  }
+  ensureCur();
+}
 var saveT=null;
-function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},250)}
+function persist(){try{localStorage.setItem(KEY2,JSON.stringify(DB))}catch(e){}}
+function save(){var ses=findSes(DB.cur);if(ses)ses.S=S;clearTimeout(saveT);saveT=setTimeout(persist,250)}
+function patName(p){var n="";for(var i=p.ses.length-1;i>=0&&!n;i--)n=((p.ses[i].S.pt||{}).nom||"").trim();return n||"Patient sans nom"}
+function sesDate(x){return (x.S.pt&&x.S.pt.date)||""}
+function lastDate(p){return p.ses.reduce(function(m,x){var d=sesDate(x);return d>m?d:m},"")}
+function ansCount(st){var n=0;for(var k in st.a){var a=st.a[k];if(a&&typeof a.s==="number")n++}return n}
+function switchTo(pid,sid){save();clearTimeout(saveT);DB.cur={p:pid,s:sid};S=findSes(DB.cur).S;persist();UI.sec="Contexte";var bk=$("bk");if(bk)bk.value=""}
+function newPatient(){var pid=uid(),sid=uid();DB.pts.push({id:pid,ses:[{id:sid,S:fresh()}]});switchTo(pid,sid)}
+function newSession(pid){
+  var p=findP(pid),src=p.ses.slice().sort(function(a,b){return sesDate(a)<sesDate(b)?-1:1}).pop().S;
+  var c=normS(JSON.parse(JSON.stringify(src)));c.pt.date=today();c.cr={text:"",manual:false};c.ex=false;
+  var sid=uid();p.ses.push({id:sid,S:c});switchTo(pid,sid)
+}
+function delSession(pid,sid){var p=findP(pid);p.ses=p.ses.filter(function(x){return x.id!==sid});
+  if(!p.ses.length)DB.pts=DB.pts.filter(function(x){return x.id!==pid});
+  ensureCur();persist()}
+function delPatient(pid){DB.pts=DB.pts.filter(function(x){return x.id!==pid});ensureCur();persist()}
+loadDB();
 var UI={tab:"entretien",sec:"Contexte"};
 
 /* ---------- Utilitaires ---------- */
@@ -1093,6 +1140,7 @@ function buildCR(R,H){
 function pillHtml(k,t){return '<span class="pill k-'+k+'">'+esc(t)+'</span>'}
 
 function updateChrome(){
+  var pl=$("patlbl"),cp=curP();if(pl)pl.textContent=(cp?patName(cp):"")+" · séance du "+fdate(sesDate(findSes(DB.cur)||{S:S}))+(cp&&cp.ses.length>1?" ("+cp.ses.length+" séances)":"");
   var R=compute();
   $("progtxt").textContent="Recueil "+R.nScored+"/"+R.nTotal;
   $("progfill").style.width=pct(R.comp)+"%";
@@ -1266,20 +1314,149 @@ function syncShim(){
     if(a.note)P.n[id]=a.note});
 }
 function restitDoc(inner){
-  return '<!doctype html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"><style>'+RESTIT_CSS+'</style></head><body><main style="max-width:720px;margin:0 auto;padding:16px">'+inner+'</main></body></html>';
+  return '<!doctype html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"><style>'+RESTIT_CSS+RESTIT_CSS2+'</style></head><body><main style="max-width:720px;margin:0 auto;padding:16px">'+inner+'</main></body></html>';
 }
+/* ---------- Restitution personnalisée : seulement ce qui ressort chez la personne ---------- */
+var RESTIT_CSS2="\n.tgrow{display:flex;gap:8px;flex-wrap:wrap}.tg{background:var(--accent-soft);color:var(--ink);border-radius:99px;padding:6px 14px;font-weight:600;font-size:14.5px}"+
+".dom{display:flex;flex-direction:column;gap:10px;border-left:5px solid var(--accent);padding-left:16px}.dom h3{font-size:19px;font-weight:700;line-height:1.25}.dom .lv{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}"+
+".dom h4{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 0}.dom ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}"+
+".quote{background:var(--warm-soft);border-left:4px solid var(--warm);border-radius:8px;padding:9px 13px;font-size:14.5px}.quote small{display:block;color:var(--muted);margin-bottom:2px}"+
+".two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>div{background:var(--bg);border-radius:10px;padding:10px 13px;font-size:14.5px}.two b{display:block;margin-bottom:2px}"+
+"@media (max-width:560px){.two{grid-template-columns:1fr}}\n"+
+"@media print{@page{size:A4;margin:12mm 10mm}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}html,body{background:var(--bg)!important}body::before{display:none!important}body::after{display:block!important}.card{box-shadow:none;break-inside:auto}main>h2,.dom .lv,.dom p:first-of-type,.card h2,.dom h3,.dom h4{break-after:avoid}.dom{orphans:3;widows:3}.dom li,.nd,.pi,.ms,.rc,.bar,.quote,.two{break-inside:avoid}.dom{break-inside:auto}main{max-width:none!important;display:block!important}main>*{margin-bottom:14px!important}details>summary{break-after:avoid}.card{padding:16px}}\n";
+function restitFlags(H,ps){
+  var hi=function(ids){var v=mi(ids);return v!=null&&v>=1.5};
+  return {psy:H.psy>=1.5,sen:H.sen>=1.5,emo:H.emo>=1.5,int:H.int>=1.5,ima:H.ima>=1.5,
+    rec:hi(["SEN04","REG07"]),emp:hi(["SEN06","EMO05"]),brk:hi(["REG01","REG02","REG03","REG08","REG09"]),imp:hi(["ENT05","REG05"]),mask:hi(["REG04","REG12"]),lim:hi(["REG06"]),
+    sys:hi(["COG02"]),fast:hi(["COG01"]),multi:hi(["COG06","COG12","COG13"]),deep:hi(["COG03"]),many:hi(["COG16","INT02"]),
+    sens:hi(["ENT01","ENT02","ENT06","ENT07","ENT08"]),just:hi(["ENT04","ENT09","ENT10"]),intro:hi(["ENT11"]),val:hi(["ENT03"]),
+    seq:ps.n>=3&&ps.v<=-0.35,intu:ps.n>=3&&ps.v>=0.35,mix:ps.n>=3&&Math.abs(ps.v)<0.35};
+}
+var RD_IDS={
+ psy:null,sen:null,emo:null,int:null,ima:null,
+ emp:["SEN06","EMO05"],rec:["SEN04","REG07"],cog:["COG01","COG02","COG03","COG06","COG12","COG13","COG16","INT02"],
+ sens:["ENT01","ENT02","ENT03","ENT04","ENT06","ENT07","ENT08","ENT09","ENT10","ENT11"],
+ brk:["REG01","REG02","REG03","REG08","REG09"],imp:["ENT05","REG05"],mask:["REG04","REG12"],lim:["REG06"],
+ style:["PRO01","PRO02","PRO03","PRO06","PRO07","PRO08","PRO09"]
+};
+var RD={
+ emp:{t:"Une empathie qui déborde",what:"Vous captez les émotions des autres et elles s’invitent en vous : tension, tristesse ou colère de l’entourage se ressentent presque comme les vôtres. Sans filtre, il devient difficile de distinguer ce qui vous appartient de ce qui vient d’eux.",gain:"Relations profondes, intuition des autres, présence sincère.",cost:"Fatigue relationnelle, difficulté à prendre de la distance, besoin de s’isoler après les échanges chargés.",
+  do:["Avant de répondre, vous demander : « Est-ce que cette émotion est à moi ? ».","Prévoir un temps de retrait après les conversations intenses.","Utiliser un geste d’ancrage (pieds au sol, expiration longue) quand l’émotion de l’autre vous envahit."]},
+ rec:{t:"Un besoin de récupération marqué",what:"Après une journée dense ou beaucoup d’interactions, votre système a besoin de retrait pour se remettre à zéro. Ce n’est pas de la fragilité : la quantité d’informations traitées est simplement plus élevée, donc le coût l’est aussi.",gain:"Capacité à se ressourcer vite quand le repos est réel.",cost:"Irritabilité, isolement, difficulté à rester disponible quand on n’a pas pu se retirer.",
+  do:["Bloquer 10 à 20 minutes de calme après les moments denses, avant d’enchaîner.","Prévenir l’entourage que ce retrait n’est pas un rejet.","Ne pas empiler deux événements sociaux importants le même jour."]},
+ cog:{t:"Une façon de penser rapide et large",what:"Votre cerveau relie beaucoup d’informations en parallèle, souvent en arrière-plan : la réponse arrive d’un coup, avant que vous puissiez expliquer le chemin parcouru.",gain:"Compréhension rapide, vision d’ensemble, créativité dans les idées.",cost:"Impatience avec les explications lentes, dispersion, difficulté à justifier un raisonnement intuitif.",
+  do:["Noter vos idées au fil de l’eau pour ne pas les perdre ni vous éparpiller.","Choisir un projet à terminer avant d’en ouvrir un nouveau.","Reconstruire le raisonnement à voix haute ou par écrit quand on vous demande « comment as-tu trouvé ? »."]},
+ sens:{t:"Une quête de sens et de cohérence",what:"Ce que vous faites doit avoir un sens et respecter vos valeurs. Quand vos actions sont alignées avec elles, l’énergie est là ; quand elles s’en écartent, la fatigue ou le malaise arrivent vite.",gain:"Engagement sincère, motivation solide, sens de la justice.",cost:"Frustration face à l’incohérence ou à l’injustice, difficulté à faire des compromis.",
+  do:["Écrire vos trois valeurs les plus importantes et vérifier si vos choix de la semaine les respectent.","Repérer ce qui a du sens dans une tâche ennuyeuse, ou décider de la déléguer.","Choisir un petit geste cohérent plutôt que d’attendre le grand changement."]},
+ brk:{t:"Une exigence envers soi qui pèse",what:"L’exigence est un moteur (soin, qualité), mais lorsqu’elle devient peur de l’échec ou autocritique, elle consomme beaucoup d’énergie et peut bloquer l’action : le cerveau voit d’abord ce qui manque.",gain:"Travail soigné, fiabilité, souci du détail.",cost:"Procrastination, fatigue mentale, difficulté à se féliciter.",
+  do:["Viser « assez bien » sur une tâche à faible enjeu par jour, avec un temps maximum.","Noter chaque soir trois choses réussies.","Se demander : « Que dirais-je à un(e) ami(e) à ma place ? »."]},
+ imp:{t:"Un doute sur sa légitimité",what:"Vous pouvez minimiser vos réussites (« j’ai eu de la chance ») et vous comparer à un idéal. Le cerveau repère très bien ce qui manque, beaucoup moins ce qui est acquis.",gain:"Humilité, envie de progresser.",cost:"Sentiment d’imposture, difficulté à prendre sa place ou à se montrer.",
+  do:["Tenir un dossier de preuves : faits, retours positifs, compétences utilisées.","Distinguer ce qui relève de la chance de ce qui relève de votre action.","Accepter un compliment par un simple « merci »."]},
+ mask:{t:"Jouer un rôle pour être accepté(e)",what:"S’adapter en cachant ses réactions, ses idées ou ses besoins demande une surveillance constante de soi. Sur la durée, ce rôle fatigue et éloigne de ce que vous ressentez vraiment.",gain:"Capacité d’adaptation, tact.",cost:"Épuisement, impression de ne pas être vu(e), perte de repères sur ses envies.",
+  do:["Choisir une personne sûre et lui dire une chose vraie de plus par semaine.","Repérer les situations où vous jouez le plus un rôle, et celles où vous respirez.","Augmenter petit à petit le niveau d’enjeu."]},
+ lim:{t:"Une difficulté à poser ses limites",what:"Quand on ressent fortement les attentes des autres, dire non coûte : peur de décevoir, de créer un conflit, de culpabiliser. On finit par dire oui à ce qui épuise.",gain:"Générosité, sens du service.",cost:"Surcharge, ressentiment, fatigue chronique.",
+  do:["Utiliser le non en trois temps : reconnaître, dire non, proposer une alternative si vous le souhaitez.","Se donner 24 heures avant de répondre aux demandes qui ne sont pas urgentes.","Noter ce que vous dites oui à contrecœur et pourquoi."]}
+};
+function rdNotes(ids,min){
+  var out=[];(ids||[]).forEach(function(id){var a=P.a[id],n=(P.n[id]||"").trim();if(n&&a&&typeof a.s==="number"&&a.s>=(min||2)&&out.length<2)out.push({q:QI[id][4],n:n})});
+  return out;
+}
+function rdDomainHtml(d){
+  var h='<div class="card dom"><span class="lv">'+d.lv+'</span><h3>'+d.t+'</h3><p>'+d.what+'</p>';
+  if(d.extra&&d.extra.length)h+='<ul>'+d.extra.map(function(z){return '<li>'+z+'</li>'}).join("")+'</ul>';
+  h+='<div class="two"><div><b>Ce que ça vous apporte</b>'+d.gain+'</div><div><b>Quand ça pèse</b>'+d.cost+'</div></div>';
+  if(d.notes.length)h+='<h4>Dans vos mots</h4>'+d.notes.map(function(n){return '<div class="quote"><small>« '+esc(n.q)+' »</small>'+esc(n.n)+'</div>'}).join("");
+  else h+='<p class="lead">Vous n’avez pas noté d’exemple sur ce point : en citer un en séance permet d’affiner ce qui précède.</p>';
+  h+='<h4>Ce que vous pouvez faire</h4><ul>'+d['do'].map(function(z){return '<li>'+z+'</li>'}).join("")+'</ul></div>';
+  return h;
+}
+function rdDomains(H,ps,x){
+  var D=[],lvw=function(v){return v==null?"":word(v)+" · "+f1(v)+" / 3"};
+  Object.keys(HYP).forEach(function(t){
+    if(!(H[t]>=1.5))return;var p=PED[t];
+    var ids=Q.filter(function(q){return q[6]===t}).map(function(q){return q[0]});
+    var mech={psy:["Un système nerveux très réactif à l’activation : l’énergie monte vite et cherche une issue.","Dynamisme, réactivité, endurance quand l’activité vous plaît.","Difficulté à rester immobile, à ralentir le soir, impression d’être « trop »."],
+      sen:["Le cerveau filtre moins ce qui est secondaire : bruits de fond, lumières, textures et odeurs arrivent presque au même niveau que l’essentiel.","Finesse de perception, plaisir esthétique et sensoriel, mémoire des ambiances.","Fatigue en fin de journée, irritabilité dans les lieux bruyants ou chargés."],
+      emo:["Les émotions arrivent plus fort, durent plus longtemps et laissent une trace plus nette.","Relations profondes, intuition des autres, engagement sincère.","Débordements, difficulté à prendre de la distance, fatigue relationnelle."],
+      int:["Le cerveau relie spontanément les informations et cherche le « pourquoi » derrière les choses : il a besoin de matière à penser.","Apprentissage rapide, vision d’ensemble, créativité dans les idées.","Ennui dans les tâches répétitives, impatience, difficulté à s’arrêter."],
+      ima:["L’esprit fabrique facilement images, scénarios et métaphores, et ce moteur ne s’arrête pas toujours à la demande.","Créativité, humour, capacité à anticiper et à inventer.","Scénarios anxieux, sensation d’être « ailleurs », difficulté à décrocher."]}[t];
+    D.push({o:H[t],lv:lvw(H[t]),t:{psy:"Un corps et une énergie qui demandent à agir",sen:"Des sens qui captent beaucoup",emo:"Des émotions vives et profondes",int:"Une soif de comprendre et de relier",ima:"Une imagination très active"}[t],
+      what:p[1],gain:mech[1],cost:mech[2],notes:rdNotes(ids),'do':p[2]});
+  });
+  var add=function(key,ids,v,extra){var r=RD[key];D.push({o:v!=null?v:1.6,lv:v!=null?lvw(v):"",t:r.t,what:r.what,extra:extra,gain:r.gain,cost:r.cost,notes:rdNotes(ids),'do':r['do']})};
+  if(x.emp)add("emp",RD_IDS.emp,mi(RD_IDS.emp));
+  if(x.rec)add("rec",RD_IDS.rec,mi(RD_IDS.rec));
+  var cog=[];if(x.fast)cog.push("Vous comprenez souvent vite, avant de pouvoir expliquer comment.");if(x.sys)cog.push("Vous avez besoin du tableau d’ensemble avant les détails : une fois le système compris, les détails s’accrochent facilement.");
+  if(x.multi)cog.push("Plusieurs pistes tournent en même temps : une idée en appelle d’autres.");if(x.deep)cog.push("Quand un sujet vous passionne, la concentration devient très profonde.");if(x.many)cog.push("Vos intérêts sont nombreux : envie de tout explorer, avec le risque de s’éparpiller.");
+  if(cog.length)add("cog",RD_IDS.cog,mi(RD_IDS.cog),cog);
+  if(x.seq||x.intu||x.mix){
+    var s=x.seq?{t:"Une pensée plutôt pas à pas",what:"Vous aimez avancer par étapes, être précis(e) et vérifier avant de conclure. Cela donne de la fiabilité et de la clarté. Dans les situations floues ou très rapides, vous avez besoin de temps pour poser le cadre.",gain:"Rigueur, fiabilité, clarté de l’explication.",cost:"Inconfort face à l’incertitude, aux consignes floues et aux changements de dernière minute.",'do':["Découper les tâches complexes en étapes écrites.","Demander le cadre, le but et les délais quand ils manquent.","Prévoir une marge de temps pour les imprévus."]}
+     :x.intu?{t:"Une pensée plutôt intuitive, en arborescence",what:"Vous voyez l’ensemble avant les détails ; une idée en appelle dix autres et la réponse arrive parfois sans que vous sachiez expliquer comment. C’est puissant pour relier et créer, mais cela peut surprendre l’entourage.",gain:"Vision globale, créativité, repérage rapide des liens.",cost:"Difficulté à tout justifier étape par étape, impression d’être mal compris(e).",'do':["Noter vos idées au fil de l’eau (carte mentale, notes vocales).","Vous entraîner à reconstruire le chemin de votre raisonnement.","Demander un temps d’explication plutôt que de justifier à chaud."]}
+     :{t:"Une pensée souple, qui passe d’un mode à l’autre",what:"Vous alternez entre le pas à pas et l’intuition selon la situation. Cette souplesse est un atout ; elle peut aussi vous faire douter de votre manière naturelle de faire ou vous pousser à vous adapter beaucoup.",gain:"Adaptabilité, richesse des approches.",cost:"Doute sur sa propre méthode, effort d’adaptation permanent.",'do':["Repérer dans quel mode vous êtes le plus à l’aise selon les contextes.","Choisir consciemment le mode adapté à la tâche.","Accepter que votre manière puisse varier."]};
+    D.push({o:1.55,lv:"Style de pensée · "+(x.seq?"séquentiel":x.intu?"intuitif":"souple"),t:s.t,what:s.what,gain:s.gain,cost:s.cost,notes:rdNotes(RD_IDS.style,1),'do':s['do']});
+  }
+  if(x.sens||x.val||x.just||x.intro)add("sens",RD_IDS.sens,mi(RD_IDS.sens));
+  if(x.brk)add("brk",RD_IDS.brk,mi(RD_IDS.brk));
+  if(x.imp)add("imp",RD_IDS.imp,mi(RD_IDS.imp));
+  if(x.mask)add("mask",RD_IDS.mask,mi(RD_IDS.mask));
+  if(x.lim)add("lim",RD_IDS.lim,mi(RD_IDS.lim));
+  return D.sort(function(a,b){return b.o-a.o});
+}
+var RD_FALLBACK=/^(À compléter|À définir|Mes réponses ne font pas ressortir|Aucune de mes intensités|Je n’ai pas encore noté)/;
+function rdMode(H,ps,ranked){
+  return modeEmploi(H,ps,ranked).map(function(s){return {k:s.k,t:s.t,raw:s.raw,l:s.l.filter(function(z){return !RD_FALLBACK.test(z.replace(/<[^>]+>/g,""))})}}).filter(function(s){return s.l.length&&s.t!=="Mes exemples vécus"&&s.t!=="Comment je pense et j’apprends"&&s.t!=="Mon intensité"});
+}
+function restitHtml2(){
+  var n=nAnswered(),tot=ASK.length,H=hypVals(),ps=poleStat(),ts=timeStat();
+  var ranked=Object.keys(HYP).filter(function(t){return H[t]!=null}).sort(function(a,b){return H[b]-H[a]});
+  var x=restitFlags(H,ps),D=rdDomains(H,ps,x),RC=recapNow(),h="";
+  var nm=(S.pt&&S.pt.nom)?esc(S.pt.nom):"";
+  h+='<section class="card stack"><span class="eyebrow">Exploration de fonctionnement</span><h1 class="hero">'+(nm?nm+", voici":"Voici")+' votre mode d’emploi</h1><p class="lead">'+(S.pt&&S.pt.date?fdate(S.pt.date)+" · ":"")+n+' réponses sur '+tot+'.'+(n<tot*0.6?' Certaines réponses manquent : le document reste partiel.':'')+'</p>'+
+   '<div class="note"><b>À lire d’abord.</b> Ce document décrit comment vous vous êtes décrit(e) aujourd’hui et ne retient que ce qui ressort de vos réponses. Il ne mesure pas votre intelligence et ne pose aucun diagnostic. Relisez-le : gardez ce qui vous ressemble, corrigez le reste, et parlons-en en séance.</div></section>';
+  if(D.length){
+    h+='<section class="card stack"><h2>Ce qui ressort chez vous</h2><p>Vos réponses font ressortir surtout :</p><div class="tgrow">'+D.slice(0,6).map(function(d){return '<span class="tg">'+d.t+'</span>'}).join("")+'</div><p class="lead">Les pages suivantes expliquent ce qui se passe, ce que cela vous apporte, quand cela pèse, et ce que vous pouvez en faire.</p></section>';
+    h+='<h2 style="margin:6px 4px 0">Comprendre votre fonctionnement</h2>'+D.slice(0,7).map(rdDomainHtml).join("");
+  }else h+='<section class="card stack"><h2>Ce qui ressort chez vous</h2><p>Aucune caractéristique ne ressort fortement dans vos réponses : vous vous décrivez avec des réactions plutôt modérées sur ces questions. Ce document se limite donc à ce que vos réponses permettent d’affirmer, et c’est un repère de plus, sans valeur en soi.</p></section>';
+  if(RC.needs.length){
+    h+='<section class="card stack" id="needs"><h2>Vos besoins fondamentaux</h2><p class="lead">Ce dont votre fonctionnement a besoin pour aller bien, d’après vos réponses. Pour chacun : pourquoi, comment y répondre, et les signes quand il n’est pas comblé.</p>'+recapNeedsHtml(RC,6)+'</section>';
+  }
+  var MS=rdMode(H,ps,ranked);
+  if(MS.length)h+='<section class="card stack" id="mode"><h2>Votre mode d’emploi au quotidien</h2><p class="lead">Ce qui vous nourrit, ce qui vous fatigue, comment reconnaître vos limites et ce que vous pouvez demander à votre entourage.</p>'+modeHtml(MS)+'</section>';
+  var onC=RC.carac.filter(function(c){return c.v!=null&&c.v>=1.5}).length;
+  if(onC)h+='<section class="card stack" id="recap"><h2>Vos caractéristiques de fonctionnement</h2><p class="lead">Les caractéristiques décrites dans la littérature de pratique chez les adultes à haut potentiel (Micheau, Adda, test de Rocamora d’après Dąbrowski) qui ressortent de vos réponses.</p><div class="note">'+recapSentence(RC)+' Ce portrait décrit un fonctionnement ; seul un bilan psychométrique réalisé par un professionnel qualifié peut établir un haut potentiel.</div>'+recapCaracHtml(RC,esc,true)+'</section>';
+  var rad=Object.keys(HYP).map(function(t){return {label:HYP[t],v:H[t]}});
+  var vis="";
+  if(ranked.length>=3&&ranked.some(function(t){return H[t]>=1}))vis+='<div class="fig"><h3 style="margin-bottom:6px">Vos cinq intensités</h3>'+radarSvg(rad)+'</div>';
+  if(ps.n>=3)vis+='<div class="fig" style="margin-top:14px"><h3 style="margin-bottom:6px">Votre façon de penser</h3>'+poleSliderHtml(ps.v,"Analytique, séquentiel","Intuitif, analogique")+'</div>';
+  var bars=function(a){return a.filter(function(b){return b[1]!=null&&b[1]>=1}).map(function(b){return bar(b[0],b[1],b[2]||"")}).join("")};
+  var groups=[["Sensibilité et récupération",[["Sensibilité aux stimulations",mi(["SEN01","SEN02","SEN05","SEN07"])],["Intensité émotionnelle",mi(["SEN03","EMO01","EMO03"])],["Empathie qui déborde",mi(["SEN06","EMO05"])],["Besoin de récupération",mi(["SEN04","REG07"])]]],
+   ["Façons d’apprendre",[["Besoin de comprendre le système avant d’apprendre",mi(["COG02"])],["Compréhension rapide",mi(["COG01"])],["Plusieurs pistes en tête à la fois",mi(["COG06","COG12","COG13"])],["Concentration profonde sur ce qui passionne",mi(["COG03"])],["Intérêts multiples",mi(["COG16","INT02"])]]],
+   ["Élan et valeurs",[["Élan intérieur et quête de sens",mi(["ENT01","ENT02","ENT06","ENT07","ENT08"])],["Idéalisme et sens de la justice",mi(["ENT04","ENT09","ENT10"])],["Introspection",mi(["ENT11"])],["Choix alignés sur vos valeurs",mi(["ENT03"])]]],
+   ["Freins et protections",[["Exigence qui pèse",mi(["REG01","REG02","REG03","REG08","REG09"])],["Doute sur sa légitimité",mi(["ENT05","REG05"])],["Jouer un rôle pour être accepté(e)",mi(["REG04","REG12"])],["Difficulté à poser ses limites",mi(["REG06"])]]]];
+  groups.forEach(function(g){var b=bars(g[1]);if(b)vis+='<div class="fig" style="margin-top:14px"><h3 style="margin-bottom:6px">'+g[0]+'</h3><div class="bars">'+b+'</div></div>'});
+  if(ts.hi>=3)vis+='<div class="fig" style="margin-top:14px"><h3 style="margin-bottom:6px">Depuis quand, et où ?</h3><p>Parmi vos réponses « plutôt » ou « tout à fait » ('+ts.hi+'), <b>'+Math.round(ts.e/ts.hi*100)+' %</b> sont présentes depuis l’enfance et <b>'+Math.round(ts.m/ts.hi*100)+' %</b> dans plusieurs situations.</p></div>';
+  if(vis)h+='<section class="card stack"><h2>Vos repères en images</h2><p class="lead">Seuls les éléments où vous avez répondu plutôt ou tout à fait sont représentés. Une barre n’est ni bonne ni mauvaise : elle décrit un fonctionnement.</p>'+vis+'</section>';
+  var pistes=pistesHtml(H,ps,ranked);
+  if(D.length)h+='<section class="card stack"><h2>Pistes pour vous accompagner</h2><p class="lead">Des exercices et des lectures choisis d’après ce qui ressort chez vous. Essayez-en un ou deux, pas tout à la fois.</p>'+pistes+'</section>';
+  return h;
+}
+
 function restitBody(){
   syncShim();
   var RC=recapNow(),acts=weekActions(RC);
-  var h=restitHtml();
+  var h=restitHtml2();
   if(acts.length){var last="";h+='<section class="card stack"><h2>Mes actions de la semaine</h2><p class="lead">À choisir ensemble en séance : deux ou trois, pas toutes.</p>'+acts.map(function(a){var g=a.g!==last?'<div style="font-weight:800;margin-top:12px">'+esc(a.g)+'</div>':'';last=a.g;return g+'<div style="margin-top:6px">☐ '+esc(a.t)+'</div>'}).join("")+'<p class="lead" style="margin-top:14px">Mon engagement personnel : ____________________________________________</p></section>'}
   return h;
 }
 function restitText(){
   syncShim();
-  var ps=poleStat(),H=hypVals(),ranked=Object.keys(HYP).filter(function(k){return H[k]!=null}).sort(function(a,b){return H[b]-H[a]});
-  var r=recapNow(),tx=[modeText(modeEmploi(H,ps,ranked)),"","CARACTÉRISTIQUES ET BESOINS (indicatifs, non diagnostiques)"].concat(recapText(r),["","Besoins et pistes :"]);
-  r.needs.forEach(function(n){tx.push("- "+n.t+" : "+n.how.join(" / "))});
+  var H=hypVals(),ps=poleStat(),ranked=Object.keys(HYP).filter(function(k){return H[k]!=null}).sort(function(a,b){return H[b]-H[a]});
+  var x=restitFlags(H,ps),D=rdDomains(H,ps,x),r=recapNow(),tx=["MON MODE D’EMPLOI","(Description de mon fonctionnement d’après mes réponses : ni un diagnostic ni une évaluation de mon intelligence.)",""];
+  if(D.length){tx.push("CE QUI RESSORT CHEZ MOI");D.slice(0,7).forEach(function(d){tx.push("- "+d.t+" : "+d.what.replace(/<[^>]+>/g,"")+" Apport : "+d.gain+" Quand ça pèse : "+d.cost);d['do'].forEach(function(z){tx.push("    · "+z)})});tx.push("")}
+  else tx.push("Aucune caractéristique ne ressort fortement dans mes réponses.","");
+  if(r.needs.length){tx.push("MES BESOINS FONDAMENTAUX");r.needs.slice(0,6).forEach(function(n){tx.push("- "+n.t+" : "+n.how.join(" / "))});tx.push("")}
+  var MS=rdMode(H,ps,ranked);
+  MS.forEach(function(s){tx.push(s.t.toUpperCase());s.l.forEach(function(z){tx.push("- "+z.replace(/<br>/g,"\n  ").replace(/<[^>]+>/g,""))});tx.push("")});
   return tx.join("\n");
 }
 function renderRestit(){
@@ -1297,7 +1474,8 @@ document.addEventListener("click",function(ev){
 });
 function render(){
   document.querySelectorAll("#tabs button").forEach(function(b){b.setAttribute("aria-current",b.getAttribute("data-tab")===UI.tab?"page":"false")});
-  if(UI.tab==="entretien")renderEntretien();
+  if(UI.tab==="patients")renderPatients();
+  else if(UI.tab==="entretien")renderEntretien();
   else if(UI.tab==="resultats")renderResultats();
   else if(UI.tab==="restitution")renderRestit();
   else if(UI.tab==="psychometrie")renderPsy();
@@ -1309,10 +1487,49 @@ function go(tab){
   if(location.hash!=="#"+tab){try{history.replaceState(null,"","#"+tab)}catch(e){location.hash=tab}}
   render();window.scrollTo(0,0);
 }
-function fromHash(){var h=(location.hash||"").slice(1);return ["entretien","resultats","restitution","psychometrie","compte-rendu"].indexOf(h)>=0?h:null}
+function fromHash(){var h=(location.hash||"").slice(1);return ["patients","entretien","resultats","restitution","psychometrie","compte-rendu"].indexOf(h)>=0?h:null}
+
+
+/* ---------- Patients et historique ---------- */
+UI.pq="";UI.arm="";
+function normTxt(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+function patCards(){
+  var q=normTxt(UI.pq).trim();
+  var list=DB.pts.filter(function(p){return !q||normTxt(patName(p)).indexOf(q)>=0}).sort(function(a,b){return lastDate(a)<lastDate(b)?1:-1});
+  if(!list.length)return '<p class="lead">Aucun patient'+(q?' ne correspond à cette recherche.':' pour l’instant.')+'</p>';
+  return list.map(function(p){
+    var cur=DB.cur.p===p.id;
+    var ses=p.ses.slice().sort(function(a,b){return sesDate(a)<sesDate(b)?1:-1});
+    return '<section class="card pat'+(cur?" cur":"")+'"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>'+esc(patName(p))+(cur?' <span class="tag">ouvert</span>':"")+'</h3><p class="lead">'+p.ses.length+(p.ses.length>1?" séances":" séance")+' · dernière le '+esc(fdate(lastDate(p)))+'</p></div>'+
+      '<div class="row"><button class="btn ghost" data-pact="ns" data-pid="'+p.id+'">Nouvelle séance</button><button class="btn danger" data-pact="dp" data-pid="'+p.id+'">'+(UI.arm==="p"+p.id?"Confirmer la suppression":"Supprimer le patient")+'</button></div></div>'+
+      '<ul class="seslist">'+ses.map(function(x){
+        var n=ansCount(x.S),open=cur&&DB.cur.s===x.id,mot=(x.S.pt&&x.S.pt.motif)||"";
+        return '<li class="ses'+(open?" on":"")+'"><div><b>Séance du '+esc(fdate(sesDate(x)))+'</b>'+(open?' <span class="tag">en cours</span>':"")+(x.S.pq?' <span class="tag">code patient importé</span>':"")+'<br><small class="lead">'+n+' réponse'+(n>1?"s":"")+' cotée'+(n>1?"s":"")+(mot?'<br>Motif : '+esc(short(mot,110)):'')+'</small></div>'+
+        '<div class="row"><button class="btn'+(open?" ghost":"")+'" data-pact="op" data-pid="'+p.id+'" data-sid="'+x.id+'">'+(open?"Continuer":"Ouvrir")+'</button><button class="btn ghost" data-pact="ds" data-pid="'+p.id+'" data-sid="'+x.id+'">'+(UI.arm==="s"+x.id?"Confirmer":"Supprimer")+'</button></div></li>'}).join("")+'</ul></section>';
+  }).join("");
+}
+function renderPatients(){
+  $("view").innerHTML='<section class="card"><h2>Patients et historique</h2><p class="lead">Retrouvez ici chaque patient et toutes ses séances. Ouvrez une séance pour consulter ou poursuivre le dossier, ou créez une nouvelle séance : elle repart de la précédente pour suivre l’évolution. Les dossiers restent dans ce navigateur : faites régulièrement une sauvegarde.</p>'+
+    '<div class="row" style="margin-top:10px"><div class="fld" style="flex:1;min-width:200px"><label for="pq">Rechercher un patient</label><input id="pq" type="search" autocomplete="off" value="'+esc(UI.pq)+'"></div><button class="btn" id="bNewPat" style="align-self:flex-end">Nouveau patient</button></div></section><div id="plist" class="stack">'+patCards()+'</div>';
+}
+document.addEventListener("click",function(ev){
+  var t=ev.target.closest&&ev.target.closest("[data-pact],#bNewPat,#bPat");if(!t)return;
+  if(t.id==="bPat"){go("patients");return}
+  if(t.id==="bNewPat"){newPatient();go("entretien");toast("Nouveau patient créé : saisissez son nom");return}
+  var a=t.getAttribute("data-pact"),pid=t.getAttribute("data-pid"),sid=t.getAttribute("data-sid");
+  if(a==="op"){switchTo(pid,sid);go("entretien");return}
+  if(a==="ns"){newSession(pid);go("entretien");toast("Nouvelle séance créée à partir de la précédente");return}
+  if(a==="dp"){if(UI.arm!=="p"+pid){UI.arm="p"+pid;render();setTimeout(function(){UI.arm="";if(UI.tab==="patients")render()},4000);return}UI.arm="";delPatient(pid);render();toast("Patient supprimé");return}
+  if(a==="ds"){if(UI.arm!=="s"+sid){UI.arm="s"+sid;render();setTimeout(function(){UI.arm="";if(UI.tab==="patients")render()},4000);return}UI.arm="";delSession(pid,sid);render();toast("Séance supprimée");return}
+});
+document.addEventListener("input",function(ev){
+  if(ev.target&&ev.target.id==="pq"){UI.pq=ev.target.value;var l=$("plist");if(l)l.innerHTML=patCards()}
+});
 
 /* ---------- Exemple fictif ---------- */
 function loadExample(){
+  var exP=DB.pts.filter(function(p){return p.ses.some(function(x){return x.S.ex})})[0];
+  if(exP){var exS=exP.ses.filter(function(x){return x.S.ex})[0];switchTo(exP.id,exS.id)}else newPatient();
   S=fresh();S.ex=true;
   S.pt={nom:"EXEMPLE (fictif)",date:today(),ther:"",motif:"Se demande si son fonctionnement correspond à un haut potentiel. Fatigue sensorielle au travail, sentiment de décalage depuis l’enfance."};
   function e(id,s,src,temp,ctx,imp,note,pole){S.a[id]={s:s,src:src,temp:temp,ctx:ctx,imp:imp,note:note||""};if(pole!=null)S.a[id].pole=pole}
@@ -1346,6 +1563,7 @@ function loadExample(){
   e("SEC02",0,A,"Actuel",C1,0,"");
   S.a.PRO06={pole:0.5,note:""};S.a.PRO07={pole:1,note:""};S.a.PRO08={pole:0.5,note:""};
   UI.sec="Contexte";
+  save();
   go("resultats");
   toast("Dossier exemple fictif chargé");
 }
@@ -1398,23 +1616,27 @@ async function copyText(txt,ta){
     toast("Texte sélectionné : faites Ctrl+C");
   }
 }
-$("bExport").addEventListener("click",function(){var j=JSON.stringify(S);$("bk").value=j;copyText(j,$("bk"))});
+$("bExport").addEventListener("click",function(){save();clearTimeout(saveT);persist();var j=JSON.stringify(DB);$("bk").value=j;copyText(j,$("bk"))});
 $("bImport").addEventListener("click",function(){
-  try{var p=JSON.parse($("bk").value);if(!p||!p.a)throw 0;S=Object.assign(fresh(),p);save();render();toast("Dossier restauré")}
+  try{var p=JSON.parse($("bk").value),n=0;
+    if(p&&p.pts){p.pts.forEach(function(q){if(!q||!q.ses||!q.ses.length)return;q.ses=q.ses.map(function(x){return {id:x.id||uid(),S:normS(x.S)}});var ex=findP(q.id);if(ex){q.ses.forEach(function(x){if(!findSes({p:q.id,s:x.id}))ex.ses.push(x)})}else DB.pts.push(q);n++});if(!n)throw 0}
+    else if(p&&p.a){var pid=uid(),sid=uid();DB.pts.push({id:pid,ses:[{id:sid,S:normS(p)}]});switchTo(pid,sid);n=1}
+    else throw 0;
+    ensureCur();persist();render();toast(n+(n>1?" patients restaurés":" patient restauré"))}
   catch(e){toast("Texte de sauvegarde invalide")}
 });
 $("bExample").addEventListener("click",loadExample);
 var resetArmed=false;
 $("bReset").addEventListener("click",function(){
   var b=$("bReset");
-  if(!resetArmed){resetArmed=true;b.textContent="Confirmer l’effacement du dossier";setTimeout(function(){resetArmed=false;b.textContent="Nouveau dossier"},4000);return}
-  resetArmed=false;b.textContent="Nouveau dossier";
-  S=fresh();$("bk").value="";UI.sec="Contexte";try{localStorage.removeItem(KEY)}catch(e){}
-  go("entretien");toast("Nouveau dossier créé");
+  if(!resetArmed){resetArmed=true;b.textContent="Confirmer : créer un nouveau patient";setTimeout(function(){resetArmed=false;b.textContent="Nouveau patient"},4000);return}
+  resetArmed=false;b.textContent="Nouveau patient";
+  newPatient();$("bk").value="";UI.sec="Contexte";
+  go("entretien");toast("Nouveau patient créé");
 });
 window.addEventListener("hashchange",function(){var h=fromHash();if(h&&h!==UI.tab){UI.tab=h;render()}});
 
-UI.tab=fromHash()||"entretien";
+UI.tab=fromHash()||(DB.pts.length>1?"patients":"entretien");
 render();
 })();
 </script>
